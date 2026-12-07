@@ -412,7 +412,7 @@ async function handleHistory(request, env) {
        AND mc.component_type = 'talk'
        AND NULLIF(trim(mc.person_name), '') IS NOT NULL
        ${speakerSearch}
-     ORDER BY m.meeting_date DESC, m.meeting_time DESC NULLS LAST, mc.component_order ASC
+     ORDER BY m.meeting_date DESC, m.meeting_time DESC NULLS LAST, mc.component_order ASC, mc.created_at ASC, mc.client_id
      LIMIT 500`,
     speakerParams);
 
@@ -758,7 +758,7 @@ async function handleExportCsv(request, env) {
      LEFT JOIN meeting_components mc ON mc.meeting_id = m.id
      LEFT JOIN users u ON u.id = mc.updated_by
      WHERE m.ward_id = $1
-     ORDER BY m.meeting_date DESC, m.meeting_time NULLS LAST, mc.component_order, mc.component_type`,
+     ORDER BY m.meeting_date DESC, m.meeting_time NULLS LAST, mc.component_order, mc.component_type, mc.created_at, mc.client_id`,
     [ward.id]);
   const rows = r.rows || [];
   const headers = ['meeting_date','meeting_time','location','ward_name','presiding_name','conducting_name','chorister','organist',

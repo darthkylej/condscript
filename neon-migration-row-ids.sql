@@ -1,14 +1,5 @@
--- Per-row ids for meeting_components so several people can edit the same
--- program at once without overwriting each other.
---
--- NOT YET RUN. Review first. Safe to run more than once.
---
--- After this runs:
---   * every row has a stable client_id (the page creates it when a row is added)
---   * component_order is only a sort hint, no longer unique, so two people who
---     both add "item 4" at the same moment both keep their row
---   * one-per-meeting items (stake_business, letters_business, config) are
---     still limited to one row each
+-- Per-row ids for meeting_components, STEP 1 of 2 (already run on production 2026-12-07).
+-- Adds columns and indexes only. Safe with the older worker still running. Safe to run twice.
 
 BEGIN;
 
@@ -25,10 +16,6 @@ ALTER TABLE meeting_components
 
 CREATE UNIQUE INDEX IF NOT EXISTS meeting_components_client_id_key
   ON meeting_components (client_id);
-
--- Order is a sort hint only.
-ALTER TABLE meeting_components
-  DROP CONSTRAINT IF EXISTS meeting_components_meeting_id_component_type_component_orde_key;
 
 CREATE INDEX IF NOT EXISTS meeting_components_order_idx
   ON meeting_components (meeting_id, component_type, component_order, created_at);
