@@ -152,10 +152,12 @@ select { cursor: pointer; appearance: none;
 .business-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .business-item { border: 1.5px solid var(--gray-200); border-radius: 8px; overflow: hidden; transition: border-color .15s; }
 .business-item.active { border-color: var(--navy); }
-.business-item-header { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--gray-50); cursor: pointer; user-select: none; }
-.business-item-header:hover { background: var(--gray-100); }
-.business-checkbox { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--gray-400); display: flex; align-items: center; justify-content: center; transition: .15s; flex-shrink: 0; }
-.business-item.active .business-checkbox { background: var(--navy); border-color: var(--navy); color: white; }
+.business-item-header { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--gray-50); user-select: none; }
+.business-add-btn { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--navy); background: #fff; color: var(--navy); font-size: 1.1rem; line-height: 1; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .15s; flex-shrink: 0; padding: 0; }
+.business-add-btn:hover { background: var(--navy); color: #fff; }
+.business-add-btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.business-add-btn.is-remove { border-color: var(--gray-400); color: var(--gray-600); font-size: .9rem; }
+.business-add-btn.is-remove:hover { background: var(--gray-600); border-color: var(--gray-600); color: #fff; }
 .business-item-label { font-size: .835rem; font-weight: 500; flex: 1; }
 .business-item-body  { padding: 12px; display: none; border-top: 1px solid var(--gray-100); }
 .business-item.active .business-item-body { display: block; }
@@ -792,8 +794,8 @@ select { cursor: pointer; appearance: none;
 
         <!-- Stake Business -->
         <div class="business-item" id="bi-stake">
-          <div class="business-item-header" onclick="toggleBusiness('stake')">
-            <div class="business-checkbox" id="bc-stake"></div>
+          <div class="business-item-header">
+            <button type="button" class="business-add-btn" id="bc-stake" onclick="addBusinessEntry('stake')" title="Add" aria-label="Add: Stake Business">+</button>
             <span style="font-size:1rem">🏛️</span>
             <span class="business-item-label">Stake Business</span>
           </div>
@@ -807,8 +809,8 @@ select { cursor: pointer; appearance: none;
 
         <!-- Releases -->
         <div class="business-item" id="bi-releases">
-          <div class="business-item-header" onclick="toggleBusiness('releases')">
-            <div class="business-checkbox" id="bc-releases"></div>
+          <div class="business-item-header">
+            <button type="button" class="business-add-btn" id="bc-releases" onclick="addBusinessEntry('releases')" title="Add" aria-label="Add: Release">+</button>
             <span style="font-size:1rem">🕊️</span>
             <span class="business-item-label">Releases</span>
           </div>
@@ -818,14 +820,13 @@ select { cursor: pointer; appearance: none;
               <thead><tr><th>Name</th><th>Bro/Sis</th><th>Calling</th><th></th></tr></thead>
               <tbody></tbody>
             </table>
-            <button class="add-row-btn" onclick="addPersonRow('releases','calling')">+ Add Release</button>
           </div>
         </div>
 
         <!-- Sustainings -->
         <div class="business-item" id="bi-sustainings">
-          <div class="business-item-header" onclick="toggleBusiness('sustainings')">
-            <div class="business-checkbox" id="bc-sustainings"></div>
+          <div class="business-item-header">
+            <button type="button" class="business-add-btn" id="bc-sustainings" onclick="addBusinessEntry('sustainings')" title="Add" aria-label="Add: Sustaining">+</button>
             <span style="font-size:1rem">🤝</span>
             <span class="business-item-label">Sustainings</span>
           </div>
@@ -834,14 +835,13 @@ select { cursor: pointer; appearance: none;
               <thead><tr><th>Name</th><th>Bro/Sis</th><th>Calling</th><th></th></tr></thead>
               <tbody></tbody>
             </table>
-            <button class="add-row-btn" onclick="addPersonRow('sustainings','calling')">+ Add Sustaining</button>
           </div>
         </div>
 
         <!-- Letters from HQ -->
         <div class="business-item" id="bi-letters">
-          <div class="business-item-header" onclick="toggleBusiness('letters')">
-            <div class="business-checkbox" id="bc-letters"></div>
+          <div class="business-item-header">
+            <button type="button" class="business-add-btn" id="bc-letters" onclick="addBusinessEntry('letters')" title="Add" aria-label="Add: Letter from Church HQ">+</button>
             <span style="font-size:1rem">✉️</span>
             <span class="business-item-label">Letters from Church HQ</span>
           </div>
@@ -855,8 +855,8 @@ select { cursor: pointer; appearance: none;
 
         <!-- New Member Records -->
         <div class="business-item" id="bi-newrecords">
-          <div class="business-item-header" onclick="toggleBusiness('newrecords')">
-            <div class="business-checkbox" id="bc-newrecords"></div>
+          <div class="business-item-header">
+            <button type="button" class="business-add-btn" id="bc-newrecords" onclick="addBusinessEntry('newrecords')" title="Add" aria-label="Add: New Member Record">+</button>
             <span style="font-size:1rem">📂</span>
             <span class="business-item-label">New Member Records</span>
           </div>
@@ -866,14 +866,13 @@ select { cursor: pointer; appearance: none;
               <thead><tr><th>Name</th><th>Bro/Sis</th><th></th></tr></thead>
               <tbody></tbody>
             </table>
-            <button class="add-row-btn" onclick="addPersonRow('newrecords','none')">+ Add Member</button>
           </div>
         </div>
 
         <!-- Baby Blessing -->
         <div class="business-item" id="bi-blessing">
-          <div class="business-item-header" onclick="toggleBusiness('blessing')">
-            <div class="business-checkbox" id="bc-blessing"></div>
+          <div class="business-item-header">
+            <button type="button" class="business-add-btn" id="bc-blessing" onclick="addBusinessEntry('blessing')" title="Add" aria-label="Add: Naming and Blessing of Child">+</button>
             <span style="font-size:1rem">👶</span>
             <span class="business-item-label">Naming &amp; Blessing of Child</span>
           </div>
@@ -885,14 +884,13 @@ select { cursor: pointer; appearance: none;
               <thead><tr><th>Child's Full Name</th><th>Blessed by</th><th></th></tr></thead>
               <tbody></tbody>
             </table>
-            <button class="add-row-btn" onclick="addBlessingRow()">+ Add Baby Blessing</button>
           </div>
         </div>
 
         <!-- Aaronic Priesthood — New -->
         <div class="business-item" id="bi-apnew">
-          <div class="business-item-header" onclick="toggleBusiness('apnew')">
-            <div class="business-checkbox" id="bc-apnew"></div>
+          <div class="business-item-header">
+            <button type="button" class="business-add-btn" id="bc-apnew" onclick="addBusinessEntry('apnew')" title="Add" aria-label="Add: Aaronic Priesthood Ordination">+</button>
             <span style="font-size:1rem">🕊️</span>
             <span class="business-item-label">Aaronic Priesthood Ordination</span>
           </div>
@@ -902,14 +900,13 @@ select { cursor: pointer; appearance: none;
               <thead><tr><th>Name</th><th>Office</th><th></th></tr></thead>
               <tbody></tbody>
             </table>
-            <button class="add-row-btn" onclick="addApRow()">+ Add Ordination</button>
           </div>
         </div>
 
         <!-- Aaronic Priesthood — Advancement -->
         <div class="business-item" id="bi-apadv">
-          <div class="business-item-header" onclick="toggleBusiness('apadv')">
-            <div class="business-checkbox" id="bc-apadv"></div>
+          <div class="business-item-header">
+            <button type="button" class="business-add-btn" id="bc-apadv" onclick="addBusinessEntry('apadv')" title="Add" aria-label="Add: Priesthood Advancement">+</button>
             <span style="font-size:1rem">⬆️</span>
             <span class="business-item-label">Priesthood Advancement</span>
           </div>
@@ -918,14 +915,13 @@ select { cursor: pointer; appearance: none;
               <thead><tr><th>Name</th><th>To Office</th><th></th></tr></thead>
               <tbody></tbody>
             </table>
-            <button class="add-row-btn" onclick="addAdvRow()">+ Add Advancement</button>
           </div>
         </div>
 
         <!-- Child of Record Baptism -->
         <div class="business-item" id="bi-childbapt">
-          <div class="business-item-header" onclick="toggleBusiness('childbapt')">
-            <div class="business-checkbox" id="bc-childbapt"></div>
+          <div class="business-item-header">
+            <button type="button" class="business-add-btn" id="bc-childbapt" onclick="addBusinessEntry('childbapt')" title="Add" aria-label="Add: Baptism, Child of Record">+</button>
             <span style="font-size:1rem">💧</span>
             <span class="business-item-label">Baptism — Child of Record</span>
           </div>
@@ -937,14 +933,13 @@ select { cursor: pointer; appearance: none;
               <thead><tr><th>Name</th><th>Bro/Sis</th><th>Date Baptized</th><th></th></tr></thead>
               <tbody></tbody>
             </table>
-            <button class="add-row-btn" onclick="addChildBaptRow()">+ Add</button>
           </div>
         </div>
 
         <!-- Convert Baptism -->
         <div class="business-item" id="bi-convertbapt">
-          <div class="business-item-header" onclick="toggleBusiness('convertbapt')">
-            <div class="business-checkbox" id="bc-convertbapt"></div>
+          <div class="business-item-header">
+            <button type="button" class="business-add-btn" id="bc-convertbapt" onclick="addBusinessEntry('convertbapt')" title="Add" aria-label="Add: Baptism, Convert or New Member">+</button>
             <span style="font-size:1rem">✨</span>
             <span class="business-item-label">Baptism — Convert / New Member</span>
           </div>
@@ -956,7 +951,6 @@ select { cursor: pointer; appearance: none;
               <thead><tr><th>Name</th><th>Bro/Sis</th><th>Date</th><th></th></tr></thead>
               <tbody></tbody>
             </table>
-            <button class="add-row-btn" onclick="addConvertBaptRow()">+ Add</button>
           </div>
         </div>
 
@@ -1641,9 +1635,34 @@ function addAnnouncement() {
 function toggleBusiness(key) {
   activeBiz[key] = !activeBiz[key];
   document.getElementById(`bi-${key}`).classList.toggle('active', activeBiz[key]);
-  document.getElementById(`bc-${key}`).textContent = activeBiz[key] ? '✓' : '';
+  const addBtn = document.getElementById(`bc-${key}`);
+  if (addBtn && (key === 'stake' || key === 'letters')) {
+    // one-off items: + adds it, ✕ takes it off again
+    addBtn.textContent = activeBiz[key] ? '✕' : '+';
+    addBtn.classList.toggle('is-remove', !!activeBiz[key]);
+    addBtn.title = activeBiz[key] ? 'Remove' : 'Add';
+  }
   const types = key==='stake'?['stake_business']:key==='letters'?['letters_business']:[{releases:'release',sustainings:'sustaining',newrecords:'new_record',blessing:'baby_blessing',apnew:'ap_ordination',apadv:'ap_advancement',childbapt:'child_baptism',convertbapt:'convert_baptism'}[key]];
   scheduleReplace(`biz_${key}`, types, () => buildBusinessComponents(key));
+}
+
+// The + on each Ward Business card: adds an entry of that type, ready to fill in.
+function addBusinessEntry(key) {
+  if (key === 'stake' || key === 'letters') {
+    toggleBusiness(key);
+    if (activeBiz[key]) document.getElementById(key === 'stake' ? 'stake-conductor' : 'letters-details')?.focus();
+    return;
+  }
+  const addRow = {
+    releases:()=>addPersonRow('releases','calling'), sustainings:()=>addPersonRow('sustainings','calling'),
+    newrecords:()=>addPersonRow('newrecords','none'), blessing:addBlessingRow, apnew:addApRow,
+    apadv:addAdvRow, childbapt:addChildBaptRow, convertbapt:addConvertBaptRow,
+  }[key];
+  if (!addRow) return;
+  if (!activeBiz[key]) toggleBusiness(key);
+  addRow();
+  const rows = document.querySelectorAll(`#${key}-table tbody tr`);
+  rows[rows.length - 1]?.querySelector('input')?.focus();
 }
 
 /* ── Brother/Sister Toggle ───────────────────────────────────── */
@@ -1684,7 +1703,8 @@ function triggerBizSave(bizKey) {
 
 function removeRow(id, bizKey) {
   document.getElementById(`row-${id}`)?.remove();
-  triggerBizSave(bizKey);
+  if (activeBiz[bizKey] && !document.querySelector(`#${bizKey}-table tbody tr`)) toggleBusiness(bizKey);
+  else triggerBizSave(bizKey);
 }
 
 function removeAnnouncement(id) {
