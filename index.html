@@ -1228,7 +1228,7 @@ select { cursor: pointer; appearance: none;
 // Text before {CALLOUT} becomes one spoken-text block; text after becomes another.
 const DEFAULT_PHRASES = {
   welcome:
-    'Good morning and welcome to The Church of Jesus Christ of Latter-day Saints, I am {conductingLine} our Sacrament meeting Services today for the {ward}. {presidingLine}\n\nWe especially want to welcome those who may be visiting or attending for the first time{onlineWelcomeLine}.',
+    'Good morning, brothers and sisters, and welcome to The Church of Jesus Christ of Latter-day Saints. I am {conductingLine} our sacrament meeting today for the {ward}. {presidingLine}\n\nWe especially want to welcome those who may be visiting or attending for the first time{onlineWelcomeLine}.',
   openingHymnIntro:
     'We will begin our meeting by singing the opening hymn.{CALLOUT}',
   invocationIntro:
@@ -2319,8 +2319,8 @@ function generateScript() {
   // Presiding line
   const samePresidingAndConducting = samePersonName(presiding, conducting);
   const conductingLine = samePresidingAndConducting
-    ? `${conducting || '[Conducting]'} and will be presiding and conducting`
-    : `${conducting || '[Conducting]'} and will be conducting`;
+    ? `${conducting || '[Conducting]'}, and I will be presiding and conducting`
+    : `${conducting || '[Conducting]'}, and I will be conducting`;
   let presidingLine = '';
   if (samePresidingAndConducting) {
     presidingLine = '';
