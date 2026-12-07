@@ -1230,39 +1230,31 @@ const DEFAULT_PHRASES = {
   welcome:
     'Good morning and welcome to The Church of Jesus Christ of Latter-day Saints, I am {conductingLine} our Sacrament meeting Services today for the {ward}. {presidingLine}\n\nWe especially want to welcome those who may be visiting or attending for the first time{onlineWelcomeLine}.',
   openingHymnIntro:
-    'We will begin our service by the congregation singing our opening hymn.{CALLOUT}',
+    'We will begin our meeting by singing the opening hymn.{CALLOUT}',
   invocationIntro:
-    'after which {invocation} will offer our invocation.',
+    '{invocation} will then offer our invocation.',
   sacHymnIntro:
-    'We will now prepare for the Sacred Ordinance of Sacrament by singing the sacrament hymn{CALLOUT}After the sacrament hymn, our priesthood holders will reverently bless and pass the sacrament to all of us in the congregation, while they are preparing and passing the sacrament we invite you to ponder the sacrifice and atonement of our Savior Jesus Christ.',
+    'We will now prepare for the sacred ordinance of the sacrament by singing the sacrament hymn.{CALLOUT}After the hymn, our priesthood holders will reverently bless and pass the sacrament. While they prepare and pass it, we invite you to ponder the sacrifice and atonement of our Savior, Jesus Christ.',
   afterSacrament:
-    'We thank you for your reverence during the Ordinance of the Sacrament and our service will now continue as follows.',
+    'We thank you for your reverence during the sacred ordinance of the sacrament, and our service will now continue as follows.',
   afterSacramentFast:
-    'Thank you for your reverence during the ordinance of the Sacrament.',
+    'Thank you for your reverence during the sacred ordinance of the sacrament.',
   stakeBusiness:
-    'We will now turn the time over to {by} for some Stake business.',
+    'We will now turn the time over to {by} for stake business.',
   closingThanks:
-    'We thank everyone who has participated in our sacrament service today. {musicThanks}We thank our speakers for their preparation and messages.',
+    'We thank everyone who participated in our sacrament service today{thanksDetail}.',
   closingThanksFast:
-    'Thank you brothers and sisters for your testimonies. {musicThanks}',
+    'Thank you, brothers and sisters, for your testimonies. {musicThanks}',
   closingHymnIntro:
-    'Our Closing Hymn will be{CALLOUT}',
+    'Our closing hymn will be{CALLOUT}',
   benedictionIntro:
-    'Following the Closing Hymn, {benediction} will offer the benediction.',
+    'Following the closing hymn, {benediction} will offer the benediction.',
   fastPulpitOpen:
-    'The time is now yours to bear your testimonies. We invite you keep your testimonies short and focused on the Savior Jesus Christ',
-  intermediateHymnIntro:
-    'The congregation will then sing an intermediate hymn.{CALLOUT}',
+    'The time is now yours to bear your testimonies. We invite you to keep them brief and focused on the Savior, Jesus Christ.',
 
   // ── Visitor Recognition ───────────────────────────────
   visitorPresides:
-    '{name} is presiding.',
-  visitorRecognizeHC:
-    'We recognize {name} of the stake high council, sitting on the stand with us today.',
-  visitorRecognizeStand:
-    'We recognize {name} {desc}, sitting on the stand with us today.',
-  visitorRecognizeMulti:
-    'We recognize {list}, sitting on the stand with us today.',
+    '{name} will be presiding.',
 
   // ── Announcements ─────────────────────────────────────
   announcementIntro:
@@ -1284,23 +1276,25 @@ const DEFAULT_PHRASES = {
   lettersLine:
     'We have a letter from Church headquarters to be read.',
   newRecordSingle:
-    'We have received the membership records for {title} {name}. Please stand as your name is read.\n\nPlease join the Bishopric in welcoming {obj} into our Ward Family by the uplifted hand. {PAUSE}',
+    'We have received the membership records of {title} {name}. {title} {name}, please stand.\n\nThose who can join the bishopric in welcoming {obj} into our ward family may manifest it by the uplifted hand. {PAUSE}',
   newRecordMulti:
-    'We have received the membership records for the following individuals. Please stand as your names are read:\n\n{list}\n\nPlease join the Bishopric in welcoming these members into our Ward Family by the uplifted hand. {PAUSE}',
+    'We have received the membership records of the following individuals. Please stand as your names are read:\n\n{list}\n\nThose who can join the bishopric in welcoming these members into our ward family may manifest it by the uplifted hand. {PAUSE}',
   babyBlessing:
-    'We will now be privileged to witness a baby blessing. {child} will be blessed by {blesser}.\n\nThose who have been invited to participate, please come forward.',
+    'We will now have the naming and blessing of {child}, who will be blessed by {blesser}.\n\nThose invited to participate, please come forward.',
+  babyBlessingMulti:
+    'We will now have the naming and blessing of the following children:\n\n{list}\n\nThose invited to participate, please come forward.',
 
   // ── Aaronic Priesthood ────────────────────────────────
   apDeacon:
-    'We propose that {name} receive the Aaronic Priesthood and be ordained a Deacon. Will {name} please stand.\n\nThose that can join the Bishopric in sustaining {name} may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
+    'We propose that {name} receive the Aaronic Priesthood and be ordained a Deacon. Will {name} please stand.\n\nThose who can join the bishopric in sustaining him may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
   apOrdination:
-    'We propose that {name} be ordained a {office} in the Aaronic Priesthood. Will {name} please stand.\n\nThose that can join the Bishopric in sustaining {name} may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
+    'We propose that {name} be ordained a {office} in the Aaronic Priesthood. Will {name} please stand.\n\nThose who can join the bishopric in sustaining him may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
   apOrdMulti:
-    'We propose the following to be ordained in the Aaronic Priesthood. Please stand as your name is called:\n\n{list}\n\nThose that can join the Bishopric in sustaining them may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
+    'We propose the following to be ordained in the Aaronic Priesthood. Please stand as your name is called:\n\n{list}\n\nThose who can join the bishopric in sustaining them may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
   apAdvancement:
-    'We propose that {name} be advanced to the office of {office} in the Aaronic Priesthood. Will {name} please stand.\n\nThose that can join the Bishopric in sustaining {name} may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
+    'We propose that {name} be advanced to the office of {office} in the Aaronic Priesthood. Will {name} please stand.\n\nThose who can join the bishopric in sustaining him may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
   apAdvMulti:
-    'We propose the following to be advanced in the Aaronic Priesthood. Please stand as your name is called:\n\n{list}\n\nThose that can join the Bishopric in sustaining them may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
+    'We propose the following to be advanced in the Aaronic Priesthood. Please stand as your name is called:\n\n{list}\n\nThose who can join the bishopric in sustaining them may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
 
   // ── Baptisms ──────────────────────────────────────────
   childBapt:
@@ -1308,13 +1302,11 @@ const DEFAULT_PHRASES = {
   childBaptMulti:
     'We are pleased to recognize the baptism and confirmation of the following members. Please stand as your name is called:\n\n{list}\n\nWe want to congratulate each of them on this important step in their lives.',
   convertBapt:
-    '{title} {name}, please stand. We are pleased to announce the baptism and confirmation of {title} {name}{dateStr}.\n\nAll those that can join the Bishopric in welcoming {title} {name} into the ward please manifest it by the uplifted hand. {PAUSE}',
+    '{title} {name}, please stand. We are pleased to announce the baptism and confirmation of {title} {name}{dateStr}.\n\nThose who can join the bishopric in welcoming {title} {name} into the ward may manifest it by the uplifted hand. {PAUSE}',
   convertBaptMulti:
-    'We are pleased to announce the baptism and confirmation of the following new members. Please stand as your name is called:\n\n{list}\n\nAll those that can join the Bishopric in welcoming these new members into the ward please manifest it by the uplifted hand. {PAUSE}',
+    'We are pleased to announce the baptism and confirmation of the following new members. Please stand as your name is called:\n\n{list}\n\nThose who can join the bishopric in welcoming these new members into the ward may manifest it by the uplifted hand. {PAUSE}',
 
   // ── Program Items ─────────────────────────────────────
-  speakerIntro:
-    '{name} will be our {ordinal} speaker.',
 };
 
 // Descriptions for the config UI
@@ -1328,9 +1320,6 @@ const PHRASE_CONFIG = [
 
   // ── Visitor Recognition ───────────────────────────────────
   { section:'Visitor Recognition', key:'visitorPresides',       label:'Presiding Visitor',                    rows:1, tokens:'{name}' },
-  { section:'Visitor Recognition', key:'visitorRecognizeHC',    label:'High Councilor on Assignment',         rows:2, tokens:'{name}' },
-  { section:'Visitor Recognition', key:'visitorRecognizeStand', label:'Other Recognized Visitor (stand)',     rows:2, tokens:'{name}, {desc} = calling description' },
-  { section:'Visitor Recognition', key:'visitorRecognizeMulti', label:'Multiple Visitors (combined line)',    rows:2, tokens:'{list} = natural-language visitor list' },
 
   // ── Announcements ─────────────────────────────────────────
   { section:'Announcements', key:'announcementIntro', label:'Announcement Count Intro', rows:1, tokens:'{count} = one/two/several, {s} = "s" or "" for plural' },
@@ -1339,27 +1328,28 @@ const PHRASE_CONFIG = [
   { section:'Ward Business — Releases', key:'releaseSingle', label:'Single Release', rows:4,
     tokens:'{title} = Bro/Sis, {name}, {poss} = his/her, {calling}, {subj} = he/she, {PAUSE}' },
   { section:'Ward Business — Releases', key:'releaseMulti',  label:'Multiple Releases', rows:4,
-    tokens:'{list} = one release per line, {PAUSE}' },
+    tokens:'{list} = one "{title} {name}, released as {calling}" per line, {PAUSE}' },
 
   // ── Ward Business — Sustainings ───────────────────────────
   { section:'Ward Business — Sustainings', key:'sustainSingle', label:'Single Sustaining', rows:5,
     tokens:'{title}, {name}, {art} = a/an, {calling}, {subj} = he/she, {PAUSE}' },
   { section:'Ward Business — Sustainings', key:'sustainMulti',  label:'Multiple Sustainings', rows:5,
-    tokens:'{list} = one calling per line, {PAUSE}' },
+    tokens:'{list} = one "{title} {name}, called as {art} {calling}" per line, {PAUSE}' },
 
   // ── Ward Business — Other ─────────────────────────────────
   { section:'Ward Business — Other', key:'stakeBusiness',   label:'Stake Business Introduction',      rows:2, tokens:'{by} = name of person conducting stake business' },
   { section:'Ward Business — Other', key:'lettersLine',     label:'Letter from Church HQ',            rows:2, tokens:'No tokens — any details you enter are appended automatically' },
   { section:'Ward Business — Other', key:'newRecordSingle', label:'New Member Record (single)',       rows:3, tokens:'{title}, {name}, {obj} = him/her, {PAUSE}' },
   { section:'Ward Business — Other', key:'newRecordMulti',  label:'New Member Records (multiple)',    rows:4, tokens:'{list} = one name per line, {PAUSE}' },
-  { section:'Ward Business — Other', key:'babyBlessing',    label:'Baby Blessing',                    rows:3, tokens:'{child} = child\'s name, {blesser} = who is blessing' },
+  { section:'Ward Business — Other', key:'babyBlessing',    label:'Naming & Blessing (single)',       rows:3, tokens:'{child} = child\'s name, {blesser} = who is blessing' },
+  { section:'Ward Business — Other', key:'babyBlessingMulti', label:'Naming & Blessing (multiple)',   rows:4, tokens:'{list} = one "{child}, to be blessed by {blesser}" per line' },
 
   // ── Aaronic Priesthood ────────────────────────────────────
   { section:'Aaronic Priesthood', key:'apDeacon',      label:'New Deacon Ordination (single)',       rows:3, tokens:'{name}, {PAUSE}' },
   { section:'Aaronic Priesthood', key:'apOrdination',  label:'Teacher/Priest Ordination (single)',   rows:3, tokens:'{name}, {office} = Teacher or Priest, {PAUSE}' },
   { section:'Aaronic Priesthood', key:'apOrdMulti',    label:'Multiple Ordinations (grouped)',        rows:4, tokens:'{list} = one "{name} — to be ordained a {office}" per line, {PAUSE}' },
   { section:'Aaronic Priesthood', key:'apAdvancement', label:'Priesthood Advancement (single)',       rows:3, tokens:'{name}, {office} = Teacher or Priest, {PAUSE}' },
-  { section:'Aaronic Priesthood', key:'apAdvMulti',    label:'Multiple Advancements (grouped)',       rows:4, tokens:'{list} = one "{name} — to be ordained a {office}" per line, {PAUSE}' },
+  { section:'Aaronic Priesthood', key:'apAdvMulti',    label:'Multiple Advancements (grouped)',       rows:4, tokens:'{list} = one "{name} — to be advanced to the office of {office}" per line, {PAUSE}' },
 
   // ── Baptisms ──────────────────────────────────────────────
   { section:'Baptisms', key:'childBapt',       label:'Child of Record Baptism (single)',   rows:3,
@@ -1376,15 +1366,10 @@ const PHRASE_CONFIG = [
   { section:'Sacrament', key:'afterSacrament',     label:'After Sacrament',              rows:2, tokens:'No tokens' },
   { section:'Sacrament', key:'afterSacramentFast', label:'After Sacrament (Fast Sunday)', rows:2, tokens:'No tokens' },
 
-  // ── Program — Speakers ────────────────────────────────────
-  { section:'Program — Speakers', key:'speakerIntro', label:'Speaker Introduction', rows:2, tokens:'{ordinal} = first/second/concluding, {name}' },
 
-  // ── Program — Hymns ───────────────────────────────────────
-  { section:'Program — Hymns', key:'intermediateHymnIntro', label:'Intermediate Hymn Introduction', rows:2,
-    tokens:'{CALLOUT} = where hymn box appears' },
 
   // ── Closing ───────────────────────────────────────────────
-  { section:'Closing', key:'closingThanks',     label:'Closing Thanks',               rows:2, tokens:'{musicThanks}' },
+  { section:'Closing', key:'closingThanks',     label:'Closing Thanks',               rows:2, tokens:'{thanksDetail} = ", including our organist, X, and our chorister, Y, for the music, and our speakers for their preparation and messages"; {musicThanks} = "We thank our organist, X, and our chorister, Y, for the music."' },
   { section:'Closing', key:'closingThanksFast', label:'Closing Thanks (Fast Sunday)', rows:2, tokens:'{musicThanks}' },
   { section:'Closing', key:'closingHymnIntro',label:'Closing Hymn Introduction',rows:2, tokens:'{CALLOUT} = where hymn box appears' },
   { section:'Closing', key:'benedictionIntro',label:'Benediction Line',         rows:2, tokens:'{benediction} — blank line printed if name not entered' },
@@ -2130,40 +2115,58 @@ function samePersonName(a, b) {
   return !!na && !!nb && na === nb;
 }
 
-function buildMusicThanksLine(organist, chorister) {
+function musicThanksNames(organist, chorister) {
   const names = [];
-  if (organist) names.push(`our Organist ${organist}`);
-  if (chorister) names.push(`our chorister ${chorister}`);
-  return names.length ? `We thank ${naturalJoin(names)} for the music.` : '';
+  if (organist) names.push(`our organist, ${organist}`);
+  if (chorister) names.push(`our chorister, ${chorister}`);
+  return names.join(', and ');
+}
+
+function buildMusicThanksLine(organist, chorister) {
+  const names = musicThanksNames(organist, chorister);
+  return names ? `We thank ${names}, for the music.` : '';
 }
 
 function normalizeClosingThanksSpacing(line) {
   return String(line || '').replace(/(for the music\.)(?=\S)/gi, '$1 ');
 }
 
+// ", including our organist, X, and our chorister, Y, for the music, and our speakers for their preparation and messages"
+function buildThanksDetail(organist, chorister, { includeSpeakerThanks = true, speakerThanksName = '' } = {}) {
+  const parts = [];
+  const names = musicThanksNames(organist, chorister);
+  if (names) parts.push(`${names}, for the music`);
+  if (includeSpeakerThanks) {
+    parts.push(speakerThanksName
+      ? `${speakerThanksName} for the preparation and message`
+      : 'our speakers for their preparation and messages');
+  }
+  if (!parts.length) return '';
+  return `, including ${parts.join(', and ')}`;
+}
+
 function buildClosingThanksLine(organist, chorister, { fastSunday = false, includeSpeakerThanks = true, speakerThanksName = '' } = {}) {
   const musicThanks = buildMusicThanksLine(organist, chorister);
   if (fastSunday) return normalizeClosingThanksSpacing(ph('closingThanksFast', { musicThanks }));
-  const speakerThanks = speakerThanksName
-    ? `We thank ${escHtml(speakerThanksName)} for the preparation and message.`
-    : 'We thank our speakers for their preparation and messages.';
-  const requestedLine = normalizeClosingThanksSpacing(
-    `We thank everyone who has participated in our sacrament service today. ${musicThanks ? `${escHtml(musicThanks)} ` : ''}${includeSpeakerThanks ? speakerThanks : ''}`.trim()
-  );
-  if (!includeSpeakerThanks || speakerThanksName) return requestedLine;
+  const thanksDetail = buildThanksDetail(organist, chorister, { includeSpeakerThanks, speakerThanksName });
   const closingTemplate = (CONFIG.closingThanks !== undefined ? CONFIG.closingThanks : DEFAULT_PHRASES.closingThanks) || '';
-  const configuredLine = ph('closingThanks', { musicThanks });
-  if (/We would like to thank everyone that participated/i.test(configuredLine)) return requestedLine;
-  if (/\{(?:organist|chorister)\}/i.test(closingTemplate)) return requestedLine;
-  return normalizeClosingThanksSpacing(configuredLine);
+  // Older saved custom wording has no {thanksDetail}; honour it only for the plain case.
+  if (!/\{thanksDetail\}/.test(closingTemplate)) {
+    const legacy = ph('closingThanks', { musicThanks });
+    const isOldDefault = /We would like to thank everyone that participated|We thank everyone who has participated/i.test(legacy);
+    if (!isOldDefault && includeSpeakerThanks && !speakerThanksName && !/\{(?:organist|chorister)\}/i.test(closingTemplate)) {
+      return normalizeClosingThanksSpacing(legacy);
+    }
+    return `We thank everyone who participated in our sacrament service today${escHtml(thanksDetail)}.`;
+  }
+  return ph('closingThanks', { thanksDetail, musicThanks });
 }
 
 function buildConcludingConductorTransition(organist, chorister, closingNum, closingTitle, benediction) {
-  const musicThanks = buildMusicThanksLine(organist, chorister);
-  const thanks = `We thank our speakers for their preparation and messages. ${musicThanks ? `${escHtml(musicThanks)} ` : ''}`;
+  const thanks = `${buildClosingThanksLine(organist, chorister)} `;
   return say(`${thanks}It will now be my privilege to address you. After my remarks, we will sing our closing hymn.`) +
     hymnCallout('Closing Hymn', closingNum, closingTitle) +
-    say(`Following the closing hymn, the benediction will be offered by ${benediction ? escHtml(benediction) : BLANK}.`);
+    say(`Following the closing hymn, ${benediction ? escHtml(benediction) : BLANK} will offer the benediction.`);
 }
 
 function buildClosingAfterConcludingSpeakerTransition(concludingSpeakerName, organist, chorister, closingNum, closingTitle, benediction, { fastSunday = false, includeThanks = true, includeSpeakerThanks = true, speakerThanksName = '' } = {}) {
@@ -2171,7 +2174,7 @@ function buildClosingAfterConcludingSpeakerTransition(concludingSpeakerName, org
   const thanks = includeThanks ? `${buildClosingThanksLine(organist, chorister, { fastSunday, includeSpeakerThanks, speakerThanksName })} ` : '';
   return say(`${thanks}Following ${speaker} remarks, we will sing our closing hymn.`) +
     hymnCallout('Closing Hymn', closingNum, closingTitle) +
-    say(`Following the closing hymn, the benediction will be offered by ${benediction ? escHtml(benediction) : BLANK}.`);
+    say(`Following the closing hymn, ${benediction ? escHtml(benediction) : BLANK} will offer the benediction.`);
 }
 
 function addVisitor() {
@@ -2322,7 +2325,7 @@ function generateScript() {
   } else if (presidingVis) {
     presidingLine = ph('visitorPresides', { name: presidingVis.name || '[Name]' });
   } else {
-    presidingLine = `${presiding || '[Presiding]'} will be Presiding.`;
+    presidingLine = `${presiding || '[Presiding]'} will be presiding.`;
   }
 
   // Visitor stand lines
@@ -2382,7 +2385,7 @@ function generateScript() {
       } else if (rows.length > 1) {
         const list = rows.map(r => {
           const p = bsPronouns(r.bs);
-          return `${p.title} ${r.nm} has been released from ${p.poss} calling as ${r.col || '[Calling]'}.`;
+          return `${p.title} ${r.nm}, released as ${r.col || '[Calling]'}`;
         }).join('\n');
         html += say(ph('releaseMulti', { list }));
       }
@@ -2400,7 +2403,7 @@ function generateScript() {
         const list = rows.map(r => {
           const p   = bsPronouns(r.bs);
           const art = /^[aeiou]/i.test(r.col || '') ? 'an' : 'a';
-          return `${p.title} ${r.nm} has been called as ${art} ${r.col || '[Calling]'}.`;
+          return `${p.title} ${r.nm}, called as ${art} ${r.col || '[Calling]'}`;
         }).join('\n');
         html += say(ph('sustainMulti', { list }));
       }
@@ -2462,7 +2465,7 @@ function generateScript() {
         const { nm, off } = advRows[0];
         html += say(ph('apAdvancement', { name:nm, office:off }));
       } else if (advRows.length > 1) {
-        const list = advRows.map(({ nm, off }) => `${nm} — to be ordained a ${off}`).join('\n');
+        const list = advRows.map(({ nm, off }) => `${nm} — to be advanced to the office of ${off}`).join('\n');
         html += say(ph('apAdvMulti', { list }));
       }
     }
@@ -2513,13 +2516,20 @@ function generateScript() {
 
     // Baby Blessings
     if (activeBiz.blessing) {
+      const blessRows = [];
       document.querySelectorAll('#blessing-table tbody tr').forEach(r => {
         const id      = r.id.replace('row-','');
         const child   = (document.getElementById(`child-${id}`)?.value || '').trim();
         if (!child) return;
         const blesser = (document.getElementById(`blesser-${id}`)?.value || '').trim() || '[Name]';
-        html += say(ph('babyBlessing', { child, blesser }));
+        blessRows.push({ child, blesser });
       });
+      if (blessRows.length === 1) {
+        html += say(ph('babyBlessing', blessRows[0]));
+      } else if (blessRows.length > 1) {
+        const list = blessRows.map(b => `${b.child}, to be blessed by ${b.blesser}`).join('\n');
+        html += say(ph('babyBlessingMulti', { list }));
+      }
     }
   }
 
@@ -3126,11 +3136,11 @@ function buildSpeakerTransition({ name, role = 'speaker', previousType, previous
     options = role === 'concluding' ? [
       { key: 'now-concluding', text: `We will now hear from our concluding speaker, ${safeName}.` },
       { key: 'concluding-now-address', text: `${safeName} will now address us as our concluding speaker.` },
-      { key: 'our-concluding-now', text: `Our concluding speaker will now be ${safeName}.` }
+      { key: 'our-concluding-now', text: `Our concluding speaker is ${safeName}.` }
     ] : [
       { key: 'now-hear', text: `We will now hear from ${safeName}.` },
       { key: 'now-address', text: `${safeName} will now address us.` },
-      { key: 'next-now', text: `Our next speaker will now be ${safeName}.` }
+      { key: 'next-now', text: `Our next speaker is ${safeName}.` }
     ];
   } else {
     options = role === 'concluding' ? [
@@ -3154,8 +3164,8 @@ function buildIntermediateHymnTransition({ previousType, previousSpeaker, seed, 
   } else if (previousType === 'speaker' && previousSpeaker) {
     const safePrev = escHtml(possessiveShortSpeakerName(previousSpeaker));
     options = [
-      { key: 'after-prev-congregation-then', text: `After ${safePrev} remarks, the congregation will then sing an intermediate hymn.` },
-      { key: 'following-prev-congregation-then', text: `Following ${safePrev} remarks, the congregation will then sing an intermediate hymn.` },
+      { key: 'after-prev-congregation-then', text: `After ${safePrev} remarks, the congregation will sing an intermediate hymn.` },
+      { key: 'following-prev-congregation-then', text: `Following ${safePrev} remarks, the congregation will sing an intermediate hymn.` },
       { key: 'congregation-then-sing', text: 'The congregation will then sing an intermediate hymn.' }
     ];
   } else {
@@ -3168,25 +3178,27 @@ function buildIntermediateHymnTransition({ previousType, previousSpeaker, seed, 
 }
 
 function buildSpecialMusicTransition({ title, by, previousType, previousSpeaker, seed, avoidKey }) {
-  const safeTitle = title ? escHtml(title) : BLANK;
+  // With a title:  a special musical number, "Title," performed by Name.
+  // No title:      a special musical number performed by Name.
   const safeBy = by ? escHtml(by) : BLANK;
+  const t = title ? `, &quot;${escHtml(title)},&quot;` : '';
   let options;
   if (previousType === 'break' || !previousType) {
     options = [
-      { key: 'now-special', text: `We will now have a special musical number ${safeTitle} by ${safeBy}.` },
-      { key: 'special-now', text: `A special musical number ${safeTitle} will now be performed by ${safeBy}.` }
+      { key: 'now-special', text: `We will now have a special musical number${t} performed by ${safeBy}.` },
+      { key: 'special-now', text: `A special musical number${t} will now be performed by ${safeBy}.` }
     ];
   } else if (previousType === 'speaker' && previousSpeaker) {
     const safePrev = escHtml(possessiveShortSpeakerName(previousSpeaker));
     options = [
-      { key: 'after-prev-special', text: `After ${safePrev} remarks, we will then have a special musical number ${safeTitle} by ${safeBy}.` },
-      { key: 'following-prev-special', text: `Following ${safePrev} remarks, we will have a special musical number ${safeTitle} by ${safeBy}.` },
-      { key: 'then-special', text: `We will then have a special musical number ${safeTitle} by ${safeBy}.` }
+      { key: 'after-prev-special', text: `After ${safePrev} remarks, we will have a special musical number${t} performed by ${safeBy}.` },
+      { key: 'following-prev-special', text: `Following ${safePrev} remarks, we will have a special musical number${t} performed by ${safeBy}.` },
+      { key: 'then-special', text: `We will then have a special musical number${t} performed by ${safeBy}.` }
     ];
   } else {
     options = [
-      { key: 'then-special', text: `We will then have a special musical number ${safeTitle} by ${safeBy}.` },
-      { key: 'continue-special', text: `We will continue with a special musical number ${safeTitle} by ${safeBy}.` }
+      { key: 'then-special', text: `We will then have a special musical number${t} performed by ${safeBy}.` },
+      { key: 'continue-special', text: `We will continue with a special musical number${t} performed by ${safeBy}.` }
     ];
   }
   return chooseSeeded(options, seed, avoidKey);
@@ -3218,9 +3230,12 @@ function getDayPhrase(rawDate, meetingDateStr) {
   const diffDays = Math.round((meet - bapt) / 86400000); // positive = baptism was before meeting
   const dayName  = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][bapt.getDay()];
 
-  if (diffDays >= 1 && diffDays <= 7)  return ` this ${dayName}`;
-  if (diffDays >= 8 && diffDays <= 14) return ` last ${dayName}`;
-  return ` on ${rawDate}`; // older or future — fall back to raw date
+  if (diffDays === 0)                  return ' earlier today';
+  if (diffDays >= 1 && diffDays <= 6)  return ` this ${dayName}`;
+  if (diffDays >= 7 && diffDays <= 14) return ` last ${dayName}`;
+  // Older or future: say it the way it is spoken, e.g. " on November 28" (year only if it differs)
+  const opts = bapt.getFullYear() === meet.getFullYear() ? { month:'long', day:'numeric' } : { month:'long', day:'numeric', year:'numeric' };
+  return ` on ${bapt.toLocaleDateString('en-US', opts)}`;
 }
 
 function formatDate(ds) {
