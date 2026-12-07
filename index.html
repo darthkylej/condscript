@@ -1292,9 +1292,11 @@ const DEFAULT_PHRASES = {
   apOrdMulti:
     'We propose the following to be ordained in the Aaronic Priesthood. Please stand as your name is called:\n\n{list}\n\nThose who can join the bishopric in sustaining this action may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
   apAdvancement:
-    'We propose that {name} be advanced to the office of {office} in the Aaronic Priesthood. Will {name} please stand.\n\nThose who can join the bishopric in sustaining him may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
+    '{name}, would you please stand. We propose that {name} be advanced to the office of a {office} in the Aaronic Priesthood.\n\nThose who can join the bishopric in sustaining this action may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
+  apAdvMultiSame:
+    'We propose that the following brethren be advanced to the office of a {office} in the Aaronic Priesthood. Please stand as your names are called:\n\n{list}\n\nThose who can join the bishopric in sustaining this action may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
   apAdvMulti:
-    'We propose the following to be advanced in the Aaronic Priesthood. Please stand as your name is called:\n\n{list}\n\nThose who can join the bishopric in sustaining them may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
+    'We propose the following to be advanced in the Aaronic Priesthood. Please stand as your name is called:\n\n{list}\n\nThose who can join the bishopric in sustaining this action may manifest it by the uplifted hand. {PAUSE} Those opposed, if any, may manifest it. {PAUSE}',
 
   // ── Baptisms ──────────────────────────────────────────
   childBapt:
@@ -1349,7 +1351,8 @@ const PHRASE_CONFIG = [
   { section:'Aaronic Priesthood', key:'apOrdMultiSame', label:'Multiple Ordinations (same office)',    rows:4, tokens:'{office}, {list} = names, one per line, {PAUSE}' },
   { section:'Aaronic Priesthood', key:'apOrdMulti',    label:'Multiple Ordinations (different offices)',        rows:4, tokens:'{list} = one "{name} — to receive the Aaronic Priesthood and be ordained to the office of a {office}" per line, {PAUSE}' },
   { section:'Aaronic Priesthood', key:'apAdvancement', label:'Priesthood Advancement (single)',       rows:3, tokens:'{name}, {office} = Teacher or Priest, {PAUSE}' },
-  { section:'Aaronic Priesthood', key:'apAdvMulti',    label:'Multiple Advancements (grouped)',       rows:4, tokens:'{list} = one "{name} — to be advanced to the office of {office}" per line, {PAUSE}' },
+  { section:'Aaronic Priesthood', key:'apAdvMultiSame', label:'Multiple Advancements (same office)',   rows:4, tokens:'{office}, {list} = names, one per line, {PAUSE}' },
+  { section:'Aaronic Priesthood', key:'apAdvMulti',    label:'Multiple Advancements (different offices)', rows:4, tokens:'{list} = one "{name} — to be advanced to the office of a {office}" per line, {PAUSE}' },
 
   // ── Baptisms ──────────────────────────────────────────────
   { section:'Baptisms', key:'childBapt',       label:'Child of Record Baptism (single)',   rows:3,
@@ -2465,8 +2468,10 @@ function generateScript() {
       if (advRows.length === 1) {
         const { nm, off } = advRows[0];
         html += say(ph('apAdvancement', { name:nm, office:off }));
+      } else if (advRows.length > 1 && advRows.every(r => r.off === advRows[0].off)) {
+        html += say(ph('apAdvMultiSame', { office: advRows[0].off, list: advRows.map(r => r.nm).join('\n') }));
       } else if (advRows.length > 1) {
-        const list = advRows.map(({ nm, off }) => `${nm} — to be advanced to the office of ${off}`).join('\n');
+        const list = advRows.map(({ nm, off }) => `${nm} — to be advanced to the office of a ${off}`).join('\n');
         html += say(ph('apAdvMulti', { list }));
       }
     }
