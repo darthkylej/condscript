@@ -18,7 +18,8 @@
      GET   /meetings/id/:id
      PATCH /meetings/id/:id/metadata             — write fixed fields to meetings table
      POST  /meetings/id/:id/components/batch     — upsert ordered components
-     POST  /meetings/id/:id/components/replace-type
+     POST  /meetings/id/:id/components/replace-type  — legacy: replaces a whole section
+     POST  /meetings/id/:id/components/ops          — row-level add/change/delete
      DELETE /meetings/id/:id
      GET   /meetings/export.csv
 ============================================================ */
@@ -273,31 +274,31 @@ async function getMeetingIdForWard(env, wardId, meetingId) {
 }
 
 async function upsertComponent(env, meetingId, userId, comp) {
+  const params = [
+    meetingId,
+    comp.component_type, comp.component_order ?? 0,
+    comp.person_name  ?? null, comp.person_title ?? null,
+    comp.topic        ?? null, comp.hymn_number  ?? null,
+    comp.hymn_title   ?? null, comp.notes        ?? null,
+    comp.extra_data   ? JSON.stringify(comp.extra_data) : null,
+    userId,
+  ];
+  // Older position-based path. Update the row at that position, else add one.
+  const upd = await query(env,
+    `UPDATE meeting_components SET
+       person_name = $4, person_title = $5, topic = $6, hymn_number = $7, hymn_title = $8,
+       notes = $9, extra_data = $10, updated_by = $11, updated_at = NOW()
+     WHERE client_id = (
+       SELECT client_id FROM meeting_components
+       WHERE meeting_id = $1 AND component_type = $2 AND component_order = $3
+       ORDER BY created_at, client_id LIMIT 1)
+     RETURNING client_id`, params);
+  if (upd.rows?.length) return;
   await query(env,
     `INSERT INTO meeting_components
        (meeting_id, component_type, component_order,
         person_name, person_title, topic, hymn_number, hymn_title, notes, extra_data, updated_by)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
-     ON CONFLICT (meeting_id, component_type, component_order) DO UPDATE SET
-       person_name  = EXCLUDED.person_name,
-       person_title = EXCLUDED.person_title,
-       topic        = EXCLUDED.topic,
-       hymn_number  = EXCLUDED.hymn_number,
-       hymn_title   = EXCLUDED.hymn_title,
-       notes        = EXCLUDED.notes,
-       extra_data   = EXCLUDED.extra_data,
-       updated_by   = EXCLUDED.updated_by,
-       updated_at   = NOW()`,
-    [
-      meetingId,
-      comp.component_type, comp.component_order ?? 0,
-      comp.person_name  ?? null, comp.person_title ?? null,
-      comp.topic        ?? null, comp.hymn_number  ?? null,
-      comp.hymn_title   ?? null, comp.notes        ?? null,
-      comp.extra_data   ? JSON.stringify(comp.extra_data) : null,
-      userId,
-    ]
-  );
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, params);
 }
 
 // ── Live meeting log ───────────────────────────────────────────
@@ -450,11 +451,12 @@ async function getMeetingPayloadById(env, wardId, meetingId) {
 
   const { id, meeting_date, ...metadata } = mr.rows[0];
   const cr = await query(env,
-    `SELECT mc.component_type, mc.component_order, mc.person_name, mc.person_title,
+    `SELECT mc.client_id, mc.component_type, mc.component_order, mc.person_name, mc.person_title,
             mc.topic, mc.hymn_number, mc.hymn_title, mc.notes, mc.extra_data,
             u.email as updated_by_email, mc.updated_at
      FROM meeting_components mc LEFT JOIN users u ON u.id = mc.updated_by
-     WHERE mc.meeting_id = $1 ORDER BY mc.component_order, mc.component_type`,
+     WHERE mc.meeting_id = $1
+     ORDER BY mc.component_order, mc.component_type, mc.created_at, mc.client_id`,
     [id]);
   return { id, date: meeting_date, metadata, components: cr.rows || [] };
 }
@@ -642,17 +644,7 @@ async function replaceComponentsAtomic(env, meetingId, userId, componentTypes, c
      INSERT INTO meeting_components
        (meeting_id, component_type, component_order,
         person_name, person_title, topic, hymn_number, hymn_title, notes, extra_data, updated_by)
-     VALUES ${rowsSql.join(',')}
-     ON CONFLICT (meeting_id, component_type, component_order) DO UPDATE SET
-       person_name  = EXCLUDED.person_name,
-       person_title = EXCLUDED.person_title,
-       topic        = EXCLUDED.topic,
-       hymn_number  = EXCLUDED.hymn_number,
-       hymn_title   = EXCLUDED.hymn_title,
-       notes        = EXCLUDED.notes,
-       extra_data   = EXCLUDED.extra_data,
-       updated_by   = EXCLUDED.updated_by,
-       updated_at   = NOW()`,
+     VALUES ${rowsSql.join(',')}`,
     params);
 }
 
@@ -677,6 +669,73 @@ async function handleReplaceTypeById(request, env, meetingId) {
   const { component_types, components } = await request.json();
   await replaceComponentsAtomic(env, id, session.user_id, component_types || [], components || []);
   return json({ ok: true, meeting: await getMeetingPayloadById(env, ward.id, id) });
+}
+
+// ── Row-level changes (safe for several people editing at once) ──
+// Body: { ops: [ {op:'upsert', client_id, component_type, component_order, ...fields},
+//               {op:'delete', client_id} ] }
+// Every op is idempotent, so the page can safely resend after a lost connection.
+const SINGLETON_TYPES = ['stake_business', 'letters_business', 'config'];
+const UUID_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+async function applyComponentOp(env, meetingId, userId, op) {
+  if (!op || !UUID_RE.test(op.client_id || '')) throw new Error('Each change needs a valid client_id');
+
+  if (op.op === 'delete') {
+    await query(env,
+      `DELETE FROM meeting_components WHERE meeting_id = $1 AND client_id = $2`,
+      [meetingId, op.client_id]);
+    return;
+  }
+  if (op.op !== 'upsert' || !op.component_type) throw new Error('Unknown change');
+
+  const c = normalizeComponentForDb(op);
+  const params = [meetingId, op.client_id, c.component_type, c.component_order,
+    c.person_name, c.person_title, c.topic, c.hymn_number, c.hymn_title, c.notes, c.extra_data, userId];
+  const target = SINGLETON_TYPES.includes(c.component_type)
+    ? `(meeting_id, component_type) WHERE component_type IN ('stake_business','letters_business','config')`
+    : `(client_id)`;
+  // The meeting_id check stops a client_id from one meeting being used to change another.
+  await query(env,
+    `INSERT INTO meeting_components
+       (meeting_id, client_id, component_type, component_order,
+        person_name, person_title, topic, hymn_number, hymn_title, notes, extra_data, updated_by)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+     ON CONFLICT ${target} DO UPDATE SET
+       component_order = EXCLUDED.component_order,
+       person_name  = EXCLUDED.person_name,
+       person_title = EXCLUDED.person_title,
+       topic        = EXCLUDED.topic,
+       hymn_number  = EXCLUDED.hymn_number,
+       hymn_title   = EXCLUDED.hymn_title,
+       notes        = EXCLUDED.notes,
+       extra_data   = EXCLUDED.extra_data,
+       updated_by   = EXCLUDED.updated_by,
+       updated_at   = NOW()
+     WHERE meeting_components.meeting_id = EXCLUDED.meeting_id`,
+    params);
+}
+
+async function handleComponentOpsById(request, env, meetingId) {
+  const session = await getSession(request, env);
+  if (!session) return err('Unauthorized', 401);
+  const ward = await getUserWard(env, session.user_id);
+  if (!ward) return err('Not in a ward', 403);
+  const id = await getMeetingIdForWard(env, ward.id, meetingId);
+  if (!id) return err('Meeting not found', 404);
+  const { ops } = await request.json();
+  if (!Array.isArray(ops) || ops.length > 300) return err('ops must be an array of at most 300 changes');
+  for (const op of ops) await applyComponentOp(env, id, session.user_id, op);
+  return json({ ok: true, meeting: await getMeetingPayloadById(env, ward.id, id) });
+}
+
+async function handleComponentOpsByDate(request, env, date) {
+  const session = await getSession(request, env);
+  if (!session) return err('Unauthorized', 401);
+  const ward = await getUserWard(env, session.user_id);
+  if (!ward) return err('Not in a ward', 403);
+  const meetingId = await ensureMeeting(env, ward.id, date, session.user_id, ward.name);
+  return await handleComponentOpsById(request, env, meetingId);
 }
 
 async function handleExportCsv(request, env) {
@@ -761,6 +820,9 @@ export default {
       const idReplaceMatch = path.match(/^\/meetings\/id\/([0-9a-fA-F-]{36})\/components\/replace-type$/);
       if (idReplaceMatch && method === 'POST') return await handleReplaceTypeById(request, env, idReplaceMatch[1]);
 
+      const idOpsMatch = path.match(/^\/meetings\/id\/([0-9a-fA-F-]{36})\/components\/ops$/);
+      if (idOpsMatch && method === 'POST') return await handleComponentOpsById(request, env, idOpsMatch[1]);
+
       const idLogMatch = path.match(/^\/meetings\/id\/([0-9a-fA-F-]{36})\/log$/);
       if (idLogMatch && method === 'GET') return await handleGetMeetingLog(request, env, idLogMatch[1]);
       if (idLogMatch && method === 'POST') return await handleAddMeetingLogEntry(request, env, idLogMatch[1]);
@@ -780,6 +842,9 @@ export default {
 
       const batchMatch = path.match(/^\/meetings\/(\d{4}-\d{2}-\d{2})\/components\/batch$/);
       if (batchMatch && method === 'POST') return await handleBatchComponents(request, env, batchMatch[1]);
+
+      const opsMatch = path.match(/^\/meetings\/(\d{4}-\d{2}-\d{2})\/components\/ops$/);
+      if (opsMatch && method === 'POST') return await handleComponentOpsByDate(request, env, opsMatch[1]);
 
       const replaceMatch = path.match(/^\/meetings\/(\d{4}-\d{2}-\d{2})\/components\/replace-type$/);
       if (replaceMatch && method === 'POST') return await handleReplaceType(request, env, replaceMatch[1]);

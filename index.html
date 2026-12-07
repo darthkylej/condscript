@@ -463,6 +463,9 @@ select { cursor: pointer; appearance: none;
 .ward-pill { font-size: .72rem; font-weight: 600; background: rgba(255,255,255,.18); padding: 3px 10px; border-radius: 12px; }
 
 /* ── Cloud save indicator ───────────────────────────────────── */
+#syncStatus { font-size: .78rem; font-weight: 600; margin-right: 4px; }
+#syncStatus.sync-offline { color: #fbbf24; }
+#syncStatus.sync-saving { color: #93c5fd; }
 #cloudSaved { color: #86efac; font-size: .78rem; font-weight: 600; opacity: 0; transition: opacity .3s; margin-right: 4px; }
 
 /* ── History tab ────────────────────────────────────────────── */
@@ -588,6 +591,7 @@ select { cursor: pointer; appearance: none;
   </div>
   <div class="header-actions">
     <span id="cloudSaved">✓ Saved</span>
+    <span id="syncStatus" aria-live="polite"></span>
     <div id="authInfo"></div>
   </div>
 </header>
@@ -1531,6 +1535,7 @@ function showSavedIndicator() {
 }
 
 function handleSaveResult(result, label, meetingKey = null) {
+  if (result.queued) { setSyncStatus('offline'); return true; }   // kept on this device, will retry
   if (result.error) {
     console.error(`Cloud save failed (${label}):`, result.error);
     return false;
@@ -1794,7 +1799,7 @@ function readPersonRows(tableId, hasCallingCol) {
 function addProgramItem(type, preload = null) {
   if (document.getElementById('fastSunday').checked && !preload) return;
   const id = newDomId('pi-');
-  programItems.push({ id, type });
+  programItems.push({ id, type, cid: preload?.cid });
   document.getElementById('programEmpty')?.remove();
   const list = document.getElementById('programList');
   const div  = document.createElement('div');
@@ -3672,23 +3677,228 @@ function formatMeetingLabelFromParts(date, time = '', location = '') {
   return [formatDate(date), formatTime(time), location].filter(Boolean).join(' - ');
 }
 
-// Metadata → PATCH to meetings table columns
+/* ── Shared save protocol ─────────────────────────────────────────
+   Every list item (announcement, speaker, visitor, business row...) has its
+   own client_id, created in the browser when the item is added. Saving sends
+   only the rows that changed, never the whole list, so two people adding or
+   editing at the same time both keep their work.
+
+   Changes wait in an "outbox" kept on this device until the server confirms
+   them. If the signal drops, nothing on screen is lost: the outbox retries on
+   its own, and the page only refreshes from the server when it can reach it. */
+const OUTBOX_KEY = 'condscript_outbox_v1';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let outbox = {};              // meetingKey -> { ops:{client_id: op}, meta:{field: value} }
+let knownRows = {};           // client_id -> { sig, type } rows this screen has seen on the server
+let metaBaseline = {};        // field -> value last seen on the server
+let lastAppliedSig = '';
+let flushing = false, flushRequested = false;
+let flushRetryTimer = null, flushRetryDelay = 3000;
+const annCids = {};           // announcement dom id -> client_id
+const singletonCids = {};     // component_type -> client_id (stake_business, letters_business)
+
+function newCid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+  });
+}
+function canon(v) {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  return JSON.stringify(v ?? null);
+}
+function rowSig(c) {
+  return canon({ t:c.component_type, o:Number(c.component_order || 0),
+    pn:c.person_name || '', pt:c.person_title || '', tp:c.topic || '',
+    hn:c.hymn_number || '', ht:c.hymn_title || '', nt:c.notes || '',
+    ex:parseExtraData(c.extra_data) });
+}
+function meetingSig(m) {
+  return canon([(m.components || []).map(c => [c.client_id, rowSig(c)]).sort(), m.metadata || {}]);
+}
+
+function loadOutbox() { try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || '{}') || {}; } catch { return {}; } }
+function saveOutbox() { try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox)); } catch {} }
+function boxFor(key) { return outbox[key] || (outbox[key] = { ops:{}, meta:{} }); }
+function pruneBox(key) {
+  const b = outbox[key];
+  if (b && !Object.keys(b.ops).length && !Object.keys(b.meta).length) delete outbox[key];
+}
+function pendingChangeCount() {
+  return Object.values(outbox).reduce((n, b) => n + Object.keys(b.ops).length + Object.keys(b.meta).length, 0);
+}
+outbox = loadOutbox();
+
+function setSyncStatus(state) {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  const n = pendingChangeCount();
+  if (state === 'offline' && n) { el.textContent = `⚠ Offline, ${n} change${n > 1 ? 's' : ''} kept on this device`; el.className = 'sync-offline'; }
+  else if (n) { el.textContent = 'Saving…'; el.className = 'sync-saving'; }
+  else { el.textContent = ''; el.className = ''; }
+}
+
+// Work out what changed in one section and put only that in the outbox.
+function queueSectionChanges(meetingKey, types, current) {
+  const box = boxFor(meetingKey);
+  const seen = new Set();
+  current.forEach(c => {
+    seen.add(c.client_id);
+    if (!known(c.client_id) || known(c.client_id).sig !== rowSig(c)) box.ops[c.client_id] = { op:'upsert', ...c };
+    else delete box.ops[c.client_id];          // back to what the server already has
+  });
+  Object.keys(knownRows).forEach(cid => {      // removed on this screen
+    if (types.includes(knownRows[cid].type) && !seen.has(cid)) box.ops[cid] = { op:'delete', client_id:cid };
+  });
+  Object.keys(box.ops).forEach(cid => {        // added and removed before it ever synced
+    const op = box.ops[cid];
+    if (op.op === 'upsert' && types.includes(op.component_type) && !seen.has(cid)) {
+      if (known(cid)) box.ops[cid] = { op:'delete', client_id:cid }; else delete box.ops[cid];
+    }
+  });
+  pruneBox(meetingKey); saveOutbox();
+}
+function known(cid) { return knownRows[cid]; }
+
+function queueMetaChanges(meetingKey) {
+  const cur = buildMetadata();
+  const box = boxFor(meetingKey);
+  Object.keys(cur).forEach(f => {
+    if (cur[f] !== metaBaseline[f]) box.meta[f] = cur[f]; else delete box.meta[f];
+  });
+  pruneBox(meetingKey); saveOutbox();
+}
+
+async function flushMeeting(key) {
+  const box = outbox[key];
+  if (!box) return { ok:true };
+  const base = UUID_RE.test(key) ? `/meetings/id/${key}` : `/meetings/${key}`;
+  let meeting = null;
+  const isCurrent = () => key === currentMeetingKey() || (!UUID_RE.test(key) && key === currentMeetingDate);
+
+  const ops = Object.values(box.ops);
+  if (ops.length) {
+    const res = await api('POST', `${base}/components/ops`, { ops });
+    if (res.error) return res;
+    meeting = res.meeting;
+    ops.forEach(op => {
+      if (box.ops[op.client_id] === op) delete box.ops[op.client_id];
+      if (isCurrent()) {
+        if (op.op === 'delete') delete knownRows[op.client_id];
+        else knownRows[op.client_id] = { sig:rowSig(op), type:op.component_type };
+      }
+    });
+  }
+  const metaFields = Object.keys(box.meta);
+  if (metaFields.length) {
+    const sent = { ...box.meta };
+    const res = await api('PATCH', `${base}/metadata`, sent);
+    if (res.error) return res;
+    meeting = res.meeting || meeting;
+    metaFields.forEach(f => {
+      if (box.meta[f] === sent[f]) delete box.meta[f];
+      if (isCurrent()) metaBaseline[f] = sent[f];
+    });
+  }
+  // The first save of a brand new date creates the meeting; from then on use its id.
+  if (meeting?.id && !UUID_RE.test(key)) {
+    if (!currentMeetingId && key === currentMeetingDate) currentMeetingId = meeting.id;
+    const left = outbox[key];
+    if (left) { outbox[meeting.id] = outbox[meeting.id] || left; if (outbox[meeting.id] !== left) { Object.assign(outbox[meeting.id].ops, left.ops); Object.assign(outbox[meeting.id].meta, left.meta); } delete outbox[key]; }
+  }
+  pruneBox(key); saveOutbox();
+  return { ok:true, meeting };
+}
+
+// Send everything waiting in the outbox. Safe to call at any time, any number of times.
+async function flushOutbox() {
+  if (!AUTH.token) return { queued:true };
+  if (!Object.keys(outbox).length) { setSyncStatus('saved'); return { ok:true }; }
+  if (flushing) { flushRequested = true; return { queued:true }; }
+  flushing = true;
+  let failed = false, latest = null;
+  try {
+    do {
+      flushRequested = false;
+      for (const key of Object.keys(outbox)) {
+        const res = await flushMeeting(key);
+        if (res.error) { failed = true; console.warn('Save will retry:', res.error); break; }
+        if (res.meeting && (key === currentMeetingKey() || key === currentMeetingDate)) latest = res.meeting;
+      }
+    } while (flushRequested && !failed);
+  } finally { flushing = false; }
+  if (failed) {
+    setSyncStatus('offline');
+    clearTimeout(flushRetryTimer);
+    flushRetryTimer = setTimeout(flushOutbox, flushRetryDelay);
+    flushRetryDelay = Math.min(flushRetryDelay * 2, 60000);
+    return { queued:true };
+  }
+  flushRetryDelay = 3000;
+  setSyncStatus('saved');
+  return { ok:true, meeting:latest };
+}
+window.addEventListener('online', () => { flushRetryDelay = 3000; flushOutbox(); });
+
+// Metadata (fixed fields on the meeting): send only the fields this screen changed.
 function schedulePatchMetadata(delay = AUTOSAVE_DELAY_MS) {
   if (_suppressSaves) return;
   const meetingKey = currentMeetingKey();
-  const base = meetingApiBase();
-  scheduleSaveJob('meta', meetingKey, 'metadata', () =>
-    api('PATCH', `${base}/metadata`, buildMetadata()), delay);
+  if (!meetingKey) return;
+  scheduleSaveJob('meta', meetingKey, 'metadata', async () => {
+    queueMetaChanges(meetingKey);
+    return await flushOutbox();
+  }, delay);
 }
 
-// Ordered components → replace-type in meeting_components table
+// Lists of items (announcements, speakers, visitors, business rows): send only changed rows.
 function scheduleReplace(key, types, buildFn, delay = AUTOSAVE_DELAY_MS) {
   if (_suppressSaves) return;
   const meetingKey = currentMeetingKey();
-  const base = meetingApiBase();
-  scheduleSaveJob(key, meetingKey, key, () =>
-    api('POST', `${base}/components/replace-type`, { component_types: types, components: buildFn() }), delay);
+  if (!meetingKey) return;
+  scheduleSaveJob(key, meetingKey, key, async () => {
+    queueSectionChanges(meetingKey, types, buildFn());
+    return await flushOutbox();
+  }, delay);
 }
+
+// Show other people's changes without disturbing the screen: pending local changes
+// are laid over what the server has, and a failed refresh never touches the form.
+function overlayPending(meeting) {
+  const box = outbox[currentMeetingKey()] || (currentMeetingDate && outbox[currentMeetingDate]);
+  let comps = (meeting.components || []).map(c => ({ ...c, extra_data: parseExtraData(c.extra_data) }));
+  let metadata = { ...(meeting.metadata || {}) };
+  if (box) {
+    const byCid = new Map(comps.map(c => [c.client_id, c]));
+    Object.values(box.ops).forEach(op => {
+      if (op.op === 'delete') byCid.delete(op.client_id);
+      else byCid.set(op.client_id, { ...(byCid.get(op.client_id) || {}), ...op });
+    });
+    comps = [...byCid.values()].sort((a, b) => Number(a.component_order || 0) - Number(b.component_order || 0));
+    metadata = { ...metadata, ...box.meta };
+  }
+  return { ...meeting, components: comps, metadata };
+}
+function rebuildSyncBaseline(serverMeeting) {
+  knownRows = {};
+  (serverMeeting.components || []).forEach(c => { if (c.client_id) knownRows[c.client_id] = { sig:rowSig(c), type:c.component_type }; });
+  metaBaseline = buildMetadata();
+  const box = outbox[currentMeetingKey()];
+  if (box) Object.keys(box.meta).forEach(f => { metaBaseline[f] = undefined; });
+  lastAppliedSig = meetingSig(serverMeeting);
+}
+
+// Every few seconds: send anything waiting, otherwise look for other people's changes.
+async function syncTick() {
+  if (!AUTH.token || !AUTH.ward || document.hidden || !navigator.onLine) return;
+  if (pendingChangeCount()) { await flushOutbox(); return; }
+  if (!currentMeetingId || hasPendingSaveWork()) return;
+  const res = await api('GET', `/meetings/id/${currentMeetingId}`);
+  if (res.error || !res.meeting) return;
+  if (meetingSig(res.meeting) !== lastAppliedSig) queueRemoteMeetingApply(currentMeetingKey(), res.meeting);
+}
+setInterval(syncTick, 5000);
 
 function scheduleSaveJob(key, meetingKey, label, run, delay) {
   if (!meetingKey) return;
@@ -3791,29 +4001,31 @@ function buildMetadata() {
 // ── Build component arrays (maps to meeting_components table) ──
 function buildAnnouncementComponents() {
   return announcements.map((id, i) => ({
+    client_id: annCids[id] || (annCids[id] = newCid()),
     component_type:'announcement', component_order:i,
     notes: document.getElementById(`ann-text-${id}`)?.value || '',
   })).filter(c => c.notes.trim());
 }
 function buildVisitorComponents() {
   return visitors.map((v, i) => ({
+    client_id: v.cid || (v.cid = newCid()),
     component_type:'visitor', component_order:i,
     person_name: v.name || '',
     extra_data: { callingVal:v.callingVal, info:v.info, recognized:v.recognized, hcOnAssignment:v.hcOnAssignment },
   }));
 }
 function buildBusinessComponents(key) {
-  if (key === 'stake')   return [{ component_type:'stake_business',   component_order:0, extra_data:{ active:activeBiz['stake'],   conductor: document.getElementById('stake-conductor')?.value||'' }}];
+  if (key === 'stake')   return [{ client_id: singletonCids.stake_business || (singletonCids.stake_business = newCid()), component_type:'stake_business',   component_order:0, extra_data:{ active:activeBiz['stake'],   conductor: document.getElementById('stake-conductor')?.value||'' }}];
   if (key === 'letters') {
     const details = document.getElementById('letters-details')?.value || '';
-    return [{ component_type:'letters_business', component_order:0, notes: details, extra_data:{ active:activeBiz['letters'], details } }];
+    return [{ client_id: singletonCids.letters_business || (singletonCids.letters_business = newCid()), component_type:'letters_business', component_order:0, notes: details, extra_data:{ active:activeBiz['letters'], details } }];
   }
   const typeMap = { releases:'release',sustainings:'sustaining',newrecords:'new_record',blessing:'baby_blessing',apnew:'ap_ordination',apadv:'ap_advancement',childbapt:'child_baptism',convertbapt:'convert_baptism' };
   const compType = typeMap[key]; if (!compType) return [];
   const tbody = document.querySelector(`#${key}-table tbody`); if (!tbody) return [];
   return [...tbody.querySelectorAll('tr[id]')].map((tr, i) => {
     const id = tr.id.replace('row-','');
-    const c = { component_type:compType, component_order:i };
+    const c = { client_id: tr.dataset.cid || (tr.dataset.cid = newCid()), component_type:compType, component_order:i };
     if (key==='releases'||key==='sustainings') { c.person_name=document.getElementById(`name-${id}`)?.value||''; c.person_title=document.getElementById(`bs-${id}`)?.dataset.val||'Brother'; c.notes=document.getElementById(`col-${id}`)?.value||''; }
     else if (key==='newrecords') { c.person_name=document.getElementById(`name-${id}`)?.value||''; c.person_title=document.getElementById(`bs-${id}`)?.dataset.val||'Brother'; }
     else if (key==='blessing')    { c.extra_data={ child:document.getElementById(`child-${id}`)?.value||'', blesser:document.getElementById(`blesser-${id}`)?.value||'' }; }
@@ -3830,7 +4042,7 @@ function buildProgramComponents() {
   syncProgramItemsFromDom();
   return programItems.map((item, i) => {
     const el = document.getElementById(item.id); if (!el) return null;
-    const c = { component_type:typeMap[item.type], component_order:i };
+    const c = { client_id: item.cid || (item.cid = newCid()), component_type:typeMap[item.type], component_order:i };
     if (item.type==='speaker') { c.person_name=document.getElementById(`pi-name-${item.id}`)?.value||''; }
     if (item.type==='hymn')    { c.hymn_number=document.getElementById(`pi-hnum-${item.id}`)?.value||''; c.hymn_title=document.getElementById(`pi-htitle-${item.id}`)?.value||''; }
     if (item.type==='special') { c.topic=document.getElementById(`pi-special-title-${item.id}`)?.value||''; c.person_name=document.getElementById(`pi-special-by-${item.id}`)?.value||''; }
@@ -3921,18 +4133,20 @@ function loadMeetingFromComponents(components, date, metadata) {
   // Announcements
   if (byType['announcement']?.length) {
     document.getElementById('announcementList').innerHTML=''; announcements=[];
-    byType['announcement'].forEach(c => { addAnnouncement(); const el = document.getElementById(`ann-text-${announcements[announcements.length-1]}`); if (el) el.value=c.notes||''; });
+    byType['announcement'].forEach(c => { addAnnouncement(); const aid = announcements[announcements.length-1]; annCids[aid] = c.client_id; const el = document.getElementById(`ann-text-${aid}`); if (el) el.value=c.notes||''; });
   }
   if (!announcements.length) addAnnouncement();
 
   // Visitors
   visitors=[]; const vl=document.getElementById('visitorList'); vl.innerHTML='';
   const ve=document.createElement('div'); ve.id='visitorEmpty'; ve.className='empty-state'; ve.textContent='No visitors added.'; vl.appendChild(ve);
-  (byType['visitor']||[]).forEach(c => { if (c.extra_data) { const v={...c.extra_data,name:c.person_name,id:newDomId()}; visitors.push(v); } });
+  (byType['visitor']||[]).forEach(c => { if (c.extra_data) { const v={...c.extra_data,name:c.person_name,id:newDomId(),cid:c.client_id}; visitors.push(v); } });
   renderVisitorList();
   updateVisitorBadge();
 
   // Business — stake & letters
+  if (byKey['stake_business'])   singletonCids.stake_business = byKey['stake_business'].client_id;
+  if (byKey['letters_business']) singletonCids.letters_business = byKey['letters_business'].client_id;
   if (byKey['stake_business'])   { const d=byKey['stake_business'].extra_data||{}; if (!!d.active!==!!activeBiz['stake']) toggleBusiness('stake'); if(d.conductor) document.getElementById('stake-conductor').value=d.conductor; }
   if (byKey['letters_business']) { const d=byKey['letters_business'].extra_data||{}; if (!!d.active!==!!activeBiz['letters']) toggleBusiness('letters'); document.getElementById('letters-details').value = d.details || byKey['letters_business'].notes || ''; }
 
@@ -3951,7 +4165,7 @@ function loadMeetingFromComponents(components, date, metadata) {
     const comps=byType[type]; if (!comps?.length) return;
     if (!activeBiz[bk]) toggleBusiness(bk);
     const tb=document.querySelector(`#${bk}-table tbody`); if (tb) tb.innerHTML='';
-    comps.forEach(c => { add(); const tb2=document.querySelector(`#${bk}-table tbody`); const tr=tb2?.lastElementChild; if (!tr) return; const id=tr.id.replace('row-',''); set(id,c); });
+    comps.forEach(c => { add(); const tb2=document.querySelector(`#${bk}-table tbody`); const tr=tb2?.lastElementChild; if (!tr) return; const id=tr.id.replace('row-',''); tr.dataset.cid=c.client_id; set(id,c); });
   });
 
   // Program order
@@ -3962,7 +4176,7 @@ function loadMeetingFromComponents(components, date, metadata) {
     programItems=[]; document.getElementById('programList').innerHTML='';
     const em=document.createElement('div'); em.id='programEmpty'; em.className='empty-state'; em.textContent='No program items yet.'; document.getElementById('programList').appendChild(em);
     const tm={talk:'speaker',intermediate_hymn:'hymn',special_musical_number:'special',conduction_break:'break'};
-    progComps.forEach(c => addProgramItem(tm[c.component_type],{name:c.person_name,by:c.person_name,num:c.hymn_number,title:c.component_type === 'special_musical_number' ? c.topic : c.hymn_title}));
+    progComps.forEach(c => addProgramItem(tm[c.component_type],{cid:c.client_id,name:c.person_name,by:c.person_name,num:c.hymn_number,title:c.component_type === 'special_musical_number' ? c.topic : c.hymn_title}));
   }
 
   // Config
@@ -3980,7 +4194,9 @@ function loadMeetingIntoForm(meeting) {
   currentMeetingId = meeting.id || currentMeetingId;
   const date = meeting.date || meeting.metadata?.meeting_date || currentMeetingDate;
   currentMeetingDate = date;
-  loadMeetingFromComponents(meeting.components || [], date, meeting.metadata || {});
+  const view = overlayPending(meeting);
+  loadMeetingFromComponents(view.components || [], date, view.metadata || {});
+  rebuildSyncBaseline(meeting);
 }
 
 async function loadMeetingByDate(date) {
