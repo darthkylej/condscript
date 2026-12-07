@@ -1280,9 +1280,7 @@ const DEFAULT_PHRASES = {
   newRecordMulti:
     'We have received the membership records of the following individuals. Please stand as your names are read:\n\n{list}\n\nThose who can join the bishopric in welcoming these members into our ward family may manifest it by the uplifted hand. {PAUSE}',
   babyBlessing:
-    'We will now have the naming and blessing of {child}, who will be blessed by {blesser}.\n\nThose invited to participate, please come forward.',
-  babyBlessingMulti:
-    'We will now have the naming and blessing of the following children:\n\n{list}\n\nThose invited to participate, please come forward.',
+    'We will now be privileged to witness a baby blessing. {child} will be blessed by {blesser}.\n\nThose who have been invited to participate, please come forward.',
 
   // ── Aaronic Priesthood ────────────────────────────────
   apOrdination:
@@ -1343,8 +1341,7 @@ const PHRASE_CONFIG = [
   { section:'Ward Business — Other', key:'lettersLine',     label:'Letter from Church HQ',            rows:2, tokens:'No tokens — any details you enter are appended automatically' },
   { section:'Ward Business — Other', key:'newRecordSingle', label:'New Member Record (single)',       rows:3, tokens:'{title}, {name}, {subj} = he/she, {obj} = him/her, {PAUSE}' },
   { section:'Ward Business — Other', key:'newRecordMulti',  label:'New Member Records (multiple)',    rows:4, tokens:'{list} = one name per line, {PAUSE}' },
-  { section:'Ward Business — Other', key:'babyBlessing',    label:'Naming & Blessing (single)',       rows:3, tokens:'{child} = child\'s name, {blesser} = who is blessing' },
-  { section:'Ward Business — Other', key:'babyBlessingMulti', label:'Naming & Blessing (multiple)',   rows:4, tokens:'{list} = one "{child}, to be blessed by {blesser}" per line' },
+  { section:'Ward Business — Other', key:'babyBlessing',    label:'Baby Blessing',                    rows:3, tokens:'{child} = child\'s name, {blesser} = who is blessing' },
 
   // ── Aaronic Priesthood ──────────────────────────────────── {PAUSE}' },
   { section:'Aaronic Priesthood', key:'apOrdination',  label:'Aaronic Priesthood Ordination (single)', rows:3, tokens:'{name}, {office} = Deacon, Teacher or Priest, {PAUSE}' },
@@ -2522,20 +2519,13 @@ function generateScript() {
 
     // Baby Blessings
     if (activeBiz.blessing) {
-      const blessRows = [];
       document.querySelectorAll('#blessing-table tbody tr').forEach(r => {
         const id      = r.id.replace('row-','');
         const child   = (document.getElementById(`child-${id}`)?.value || '').trim();
         if (!child) return;
         const blesser = (document.getElementById(`blesser-${id}`)?.value || '').trim() || '[Name]';
-        blessRows.push({ child, blesser });
+        html += say(ph('babyBlessing', { child, blesser }));
       });
-      if (blessRows.length === 1) {
-        html += say(ph('babyBlessing', blessRows[0]));
-      } else if (blessRows.length > 1) {
-        const list = blessRows.map(b => `${b.child}, to be blessed by ${b.blesser}`).join('\n');
-        html += say(ph('babyBlessingMulti', { list }));
-      }
     }
   }
 
