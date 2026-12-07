@@ -2098,7 +2098,9 @@ function buildVisitorRecognitionLine(recognizedVisitors) {
     else groups.push({ recognition, visitors: [v] });
   });
   const parts = groups.map(visitorRecognitionGroupPart);
-  return parts.length ? `We recognize ${naturalJoin(parts)}, sitting on the stand with us today.` : '';
+  // Two items that each contain a comma need ", and" so the list reads clearly aloud.
+  const joined = (parts.length === 2 && parts.some(p => p.includes(','))) ? `${parts[0]}, and ${parts[1]}` : naturalJoin(parts);
+  return parts.length ? `We recognize ${joined}, sitting on the stand with us today.` : '';
 }
 
 function normalizePersonNameForCompare(name) {
