@@ -1228,7 +1228,7 @@ select { cursor: pointer; appearance: none;
 // Text before {CALLOUT} becomes one spoken-text block; text after becomes another.
 const DEFAULT_PHRASES = {
   welcome:
-    'Good morning, brothers and sisters, and welcome to The Church of Jesus Christ of Latter-day Saints. I am {conductingLine} our sacrament meeting today for the {ward}. {presidingLine}\n\nWe especially want to welcome those who may be visiting or attending for the first time{onlineWelcomeLine}.',
+    'Good {timeOfDay}, brothers and sisters, and welcome to The Church of Jesus Christ of Latter-day Saints. I am {conductingLine} our sacrament meeting today for the {ward}. {presidingLine}\n\nWe especially want to welcome those who may be visiting or attending for the first time{onlineWelcomeLine}.',
   openingHymnIntro:
     'We will begin our meeting by singing the opening hymn.{CALLOUT}',
   invocationIntro:
@@ -1314,7 +1314,7 @@ const DEFAULT_PHRASES = {
 // Text before {CALLOUT} → one spoken block. Text after → another spoken block.
 const PHRASE_CONFIG = [
   // ── Opening ───────────────────────────────────────────────
-  { section:'Opening', key:'welcome',           label:'Welcome Greeting',                rows:5, tokens:'{conductingLine}, {conducting}, {ward}, {presidingLine}, {onlineWelcomeLine} — recognized visitor lines appended automatically' },
+  { section:'Opening', key:'welcome',           label:'Welcome Greeting',                rows:5, tokens:'{timeOfDay} = morning/afternoon/evening (from the meeting time), {conductingLine}, {conducting}, {ward}, {presidingLine}, {onlineWelcomeLine} — recognized visitor lines appended automatically' },
   { section:'Opening', key:'openingHymnIntro',  label:'Opening Hymn Introduction',       rows:2, tokens:'{CALLOUT} = where hymn box appears' },
   { section:'Opening', key:'invocationIntro',   label:'Invocation Line',                 rows:2, tokens:'{invocation} — blank line printed if name not entered' },
 
@@ -2335,7 +2335,11 @@ function generateScript() {
   if (standVisitors.length) visitorLines = '\n\n' + buildVisitorRecognitionLine(standVisitors);
 
   html += secHead('Welcome');
+  // Greeting follows the meeting start time: before noon morning, noon to 5 pm afternoon, 5 pm on evening.
+  const startHour = parseInt((g('meetingTime') || '').split(':')[0], 10);
+  const timeOfDay = isNaN(startHour) || startHour < 12 ? 'morning' : startHour < 17 ? 'afternoon' : 'evening';
   const welcomeText = ph('welcome', {
+    timeOfDay,
     conductingLine,
     conducting: conducting || '[Conducting]',
     ward,
