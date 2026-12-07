@@ -1300,11 +1300,11 @@ const DEFAULT_PHRASES = {
 
   // ── Baptisms ──────────────────────────────────────────
   childBapt:
-    '{title} {name}, please stand. {name} was baptized and confirmed{dateStr}, and we want to congratulate {obj} on this important step in {poss} life.',
+    '{title} {name}, would you please stand. {name} was baptized and confirmed{dateStr}, and we want to congratulate {obj} on this important step in {poss} life.',
   childBaptMulti:
     'We are pleased to recognize the baptism and confirmation of the following members. Please stand as your name is called:\n\n{list}\n\nWe want to congratulate each of them on this important step in their lives.',
   convertBapt:
-    '{title} {name}, please stand. We are pleased to announce the baptism and confirmation of {title} {name}{dateStr}.\n\nThose who can join the bishopric in welcoming {title} {name} into the ward may manifest it by the uplifted hand. {PAUSE}',
+    '{title} {name}, would you please stand. We are pleased to announce the baptism and confirmation of {title} {name}{dateStr}.\n\nThose who can join the bishopric in welcoming {obj} to the ward may manifest it by the uplifted hand. {PAUSE}',
   convertBaptMulti:
     'We are pleased to announce the baptism and confirmation of the following new members. Please stand as your name is called:\n\n{list}\n\nThose who can join the bishopric in welcoming these new members into the ward may manifest it by the uplifted hand. {PAUSE}',
 
@@ -1360,7 +1360,7 @@ const PHRASE_CONFIG = [
   { section:'Baptisms', key:'childBaptMulti', label:'Child of Record Baptism (multiple)', rows:4,
     tokens:'{list} = one "{title} {name}{dateStr}" per line' },
   { section:'Baptisms', key:'convertBapt',      label:'Convert Baptism (single person)',    rows:4,
-    tokens:'{title}, {name}, {dateStr} = " this Thursday"/" last Friday"/"", {PAUSE}' },
+    tokens:'{title}, {name}, {obj} = him/her, {dateStr} = " this Thursday"/" last Friday"/"", {PAUSE}' },
   { section:'Baptisms', key:'convertBaptMulti', label:'Convert Baptism (multiple people)',  rows:4,
     tokens:'{list} = one "{title} {name}{dateStr}" per line, {PAUSE}' },
 
@@ -2513,7 +2513,7 @@ function generateScript() {
       });
       if (cvtRows.length === 1) {
         const { nm, p, dateStr } = cvtRows[0];
-        html += say(ph('convertBapt', { title:p.title, name:nm, dateStr }));
+        html += say(ph('convertBapt', { title:p.title, name:nm, dateStr, obj:p.obj }));
       } else if (cvtRows.length > 1) {
         const list = cvtRows.map(({ nm, p, dateStr }) => `${p.title} ${nm}${dateStr}`).join('\n');
         html += say(ph('convertBaptMulti', { list }));
@@ -3237,7 +3237,8 @@ function getDayPhrase(rawDate, meetingDateStr) {
   const dayName  = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][bapt.getDay()];
 
   if (diffDays === 0)                  return ' earlier today';
-  if (diffDays >= 1 && diffDays <= 6)  return ` this ${dayName}`;
+  if (diffDays === 1)                  return ' yesterday';
+  if (diffDays >= 2 && diffDays <= 6)  return ` this ${dayName}`;
   if (diffDays >= 7 && diffDays <= 14) return ` last ${dayName}`;
   // Older or future: say it the way it is spoken, e.g. " on November 28" (year only if it differs)
   const opts = bapt.getFullYear() === meet.getFullYear() ? { month:'long', day:'numeric' } : { month:'long', day:'numeric', year:'numeric' };
