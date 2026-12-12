@@ -180,6 +180,11 @@ select { cursor: pointer; appearance: none;
 .program-item.speaker .program-item-icon { background: #dbeafe; }
 .program-item.hymn    .program-item-icon { background: #dcfce7; }
 .program-item.special .program-item-icon { background: #fef3c7; }
+.script-program-ref { margin: 8px 0 14px; padding: 10px 14px; border: 1.5px dashed var(--gray-200); border-radius: 8px; background: #fafafa; font-size: .85rem; color: #4b5563; }
+.script-program-ref .ref-title { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; color: var(--navy); }
+.script-program-ref ol { margin: 0; padding-left: 22px; }
+.script-program-ref li { margin: 2px 0; }
+.script-program-ref .ref-kind { font-weight: 600; margin-right: 4px; }
 .program-item.narration .program-item-icon { background: #fce7f3; }
 .program-item.musicalprogram { background: #fffbeb; border-color: #d97706; }
 .program-item.musicalprogram .program-item-icon { background: #fde68a; }
@@ -2730,6 +2735,7 @@ function generateScript() {
       if (el.classList.contains('musicalprogram')) {
         const mpTitle = (document.getElementById(`pi-mp-title-${el.id}`)?.value || '').trim() || 'musical program';
         const narrators = [];
+        const refItems = [];
         let concludingName = '';
         for (let j = piDoms.indexOf(el) + 1; j < piDoms.length; j++) {
           const nx = piDoms[j];
@@ -2738,20 +2744,31 @@ function generateScript() {
           if (nx.classList.contains('narration')) {
             const nm = (document.getElementById(`pi-nar-name-${nx.id}`)?.value || '').trim();
             const note = (document.getElementById(`pi-nar-note-${nx.id}`)?.value || '').trim();
+            refItems.push({ kind: /conclud/i.test(note) ? 'Concluding words' : 'Narration', text: [nm || '(narrator not entered)', note && !/conclud/i.test(note) ? note : ''].filter(Boolean).join(' \u2014 ') });
             if (!nm) continue;
             if (/conclud/i.test(note)) concludingName = nm;
             else if (!narrators.includes(nm)) narrators.push(nm);
+          } else if (nx.classList.contains('hymn')) {
+            const hn = (document.getElementById(`pi-hnum-${nx.id}`)?.value || '').trim();
+            const ht = (document.getElementById(`pi-htitle-${nx.id}`)?.value || '').trim();
+            if (hn || ht) refItems.push({ kind: 'Hymn', text: [hn, ht].filter(Boolean).join(' \u2014 ') });
+          } else if (nx.classList.contains('special')) {
+            const st = (document.getElementById(`pi-special-title-${nx.id}`)?.value || '').trim();
+            const sb = (document.getElementById(`pi-special-by-${nx.id}`)?.value || '').trim();
+            if (st || sb) refItems.push({ kind: 'Musical number', text: [st, sb].filter(Boolean).join(' \u2014 ') });
           }
         }
-        let line = `We will now proceed with our ${escHtml(mpTitle)}`;
-        line += narrators.length ? `, with narration from ${escHtml(joinNames(narrators))}. ` : '. ';
-        line += 'The songs will be announced as we go.';
+        let line = `We will now proceed with our ${escHtml(mpTitle)}. We will have various musical numbers and congregational hymns`;
+        line += narrators.length ? `, interspersed with narration by ${escHtml(joinNames(narrators))}.` : '.';
         if (concludingName) {
           line += samePersonName(concludingName, conducting)
             ? ' I will offer a few concluding words at the end.'
             : ` ${escHtml(concludingName)} will offer concluding words at the end.`;
         }
         html += say(line);
+        if (refItems.length) {
+          html += `<div class="script-program-ref"><div class="ref-title">Order of the program (for reference \u2014 not read aloud)</div><ol>${refItems.map(r => `<li><span class="ref-kind">${escHtml(r.kind)}</span> ${escHtml(r.text)}</li>`).join('')}</ol></div>`;
+        }
         previousProgramType = 'musical';
         lastTransitionKey = '';
         return;
