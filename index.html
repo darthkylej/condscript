@@ -2327,8 +2327,8 @@ function generateScript() {
   const sacTitle   = g('sacHymnTitle');
   const closingNum = g('closingHymnNum');
   const closingTitle=g('closingHymnTitle');
-  const closingBlock = ({ includeSpeakerThanks = true, speakerThanksName = '' } = {}) =>
-    say(buildClosingThanksLine(organist, chorister, { fastSunday, includeSpeakerThanks, speakerThanksName })) +
+  const closingBlock = ({ includeSpeakerThanks = true, speakerThanksName = '', skipThanks = false } = {}) =>
+    (skipThanks ? '' : say(buildClosingThanksLine(organist, chorister, { fastSunday, includeSpeakerThanks, speakerThanksName }))) +
     hymnSection('closingHymnIntro', 'Closing Hymn', closingNum, closingTitle) +
     say(ph('benedictionIntro', { benediction: benediction || BLANK }));
 
@@ -2618,6 +2618,7 @@ function generateScript() {
 
   /* -- PROGRAM --------------------------------------------- */
   let closingInsertedBeforeConcludingSpeaker = false;
+  let musicalThanksGiven = false;
   if (fastSunday) {
     html += secHead('Fast & Testimony Meeting');
     html += `<div class="script-fast-block">Bear a brief testimony</div>`;
@@ -2769,6 +2770,16 @@ function generateScript() {
         if (refItems[0]?.lead) html += say(escHtml(refItems[0].lead));
         if (refItems.length) {
           html += `<div class="script-program-ref"><div class="ref-title">Order of the program (for reference \u2014 not read aloud)</div><ol>${refItems.map(r => `<li><span class="ref-kind">${escHtml(r.kind)}</span> ${escHtml(r.text)}</li>`).join('')}</ol></div>`;
+        }
+        html += `<div class="script-conduct-break">\u23f8 &nbsp; After the final item of the program - you stand here</div>`;
+        html += say(`We thank you for your participation in our program today. We are grateful to our narrators and to all those who have shared their talents with us.${buildMusicThanksLine(organist, chorister) ? ' ' + buildMusicThanksLine(organist, chorister) : ''}`);
+        musicalThanksGiven = true;
+        if (concludingName && !closingInsertedBeforeConcludingSpeaker) {
+          const who = samePersonName(concludingName, conducting) ? 'I' : escHtml(concludingName);
+          html += say(`${who} will now offer some concluding words, after which our closing hymn will be`) +
+            hymnCallout('Closing Hymn', closingNum, closingTitle) +
+            say(`Following the closing hymn, ${benediction ? escHtml(benediction) : BLANK} will offer the benediction.`);
+          closingInsertedBeforeConcludingSpeaker = true;
         }
         previousProgramType = 'musical';
         lastTransitionKey = '';
@@ -2926,6 +2937,7 @@ function generateScript() {
   if (!closingInsertedBeforeConcludingSpeaker) {
     html += secHead('Closing');
     html += closingBlock({
+      skipThanks: musicalThanksGiven && filledSpeakerEls.length === 0,
       includeSpeakerThanks: filledSpeakerEls.length > 0 || !piDoms.some(el => el.classList.contains('musicalprogram')),
       speakerThanksName: filledSpeakerEls.length === 1 ? singleProgramSpeakerName : ''
     });
