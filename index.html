@@ -1849,6 +1849,7 @@ function addProgramItem(type, preload = null) {
        <span class="item-type-label">Musical Program</span>
        <div class="item-fields">
          <input type="text" placeholder="Program name, e.g. Christmas musical program" id="pi-mp-title-${id}" style="flex:3">
+         <input type="text" placeholder="Concluding words by (optional)" id="pi-mp-by-${id}" style="flex:2">
        </div>
        ${programControlsHtml(id)}`
     : type === 'special'
@@ -1875,6 +1876,7 @@ function addProgramItem(type, preload = null) {
       if (preload.title) document.getElementById(`pi-nar-note-${id}`).value = preload.title;
     } else if (type === 'musicalprogram') {
       if (preload.title) document.getElementById(`pi-mp-title-${id}`).value = preload.title;
+      if (preload.name)  document.getElementById(`pi-mp-by-${id}`).value = preload.name;
     } else if (type === 'special') {
       if (preload.title) document.getElementById(`pi-special-title-${id}`).value = preload.title;
       if (preload.by)    document.getElementById(`pi-special-by-${id}`).value    = preload.by;
@@ -2737,7 +2739,7 @@ function generateScript() {
         const mpTitle = (document.getElementById(`pi-mp-title-${el.id}`)?.value || '').trim() || 'musical program';
         const narrators = [];
         const refItems = [];
-        let concludingName = '';
+        let concludingName = (document.getElementById(`pi-mp-by-${el.id}`)?.value || '').trim();
         for (let j = piDoms.indexOf(el) + 1; j < piDoms.length; j++) {
           const nx = piDoms[j];
           if (nx.classList.contains('speaker') || nx.classList.contains('break') || nx.classList.contains('musicalprogram')) break;
@@ -4184,7 +4186,7 @@ function buildProgramComponents() {
     if (item.type==='speaker') { c.person_name=document.getElementById(`pi-name-${item.id}`)?.value||''; }
     if (item.type==='hymn')    { c.hymn_number=document.getElementById(`pi-hnum-${item.id}`)?.value||''; c.hymn_title=document.getElementById(`pi-htitle-${item.id}`)?.value||''; }
     if (item.type==='narration') { c.person_name=document.getElementById(`pi-nar-name-${item.id}`)?.value||''; c.topic=document.getElementById(`pi-nar-note-${item.id}`)?.value||''; }
-    if (item.type==='musicalprogram') { c.topic=document.getElementById(`pi-mp-title-${item.id}`)?.value||''; }
+    if (item.type==='musicalprogram') { c.topic=document.getElementById(`pi-mp-title-${item.id}`)?.value||''; c.person_name=document.getElementById(`pi-mp-by-${item.id}`)?.value||''; }
     if (item.type==='special') { c.topic=document.getElementById(`pi-special-title-${item.id}`)?.value||''; c.person_name=document.getElementById(`pi-special-by-${item.id}`)?.value||''; }
     return c;
   }).filter(Boolean);
