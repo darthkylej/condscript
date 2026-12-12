@@ -2759,8 +2759,9 @@ function generateScript() {
             if (st || sb) refItems.push({ lead: `We will begin with ${st ? '\u201c' + st + '\u201d' : 'a musical number'}${sb ? ', performed by ' + sb : ''}.`, kind: 'Musical number', text: [st, sb].filter(Boolean).join(' \u2014 ') });
           }
         }
-        let line = `We will now proceed with our ${escHtml(mpTitle)}. We will have various musical numbers and congregational hymns. These will be announced as we proceed${narrators.length ? ' by our narrators' : ''}.`;
-        if (narrators.length) line += ` Our narrators will be ${escHtml(joinNames(narrators))}.`;
+        const mpPhrase = /^(a|an|our|the|special)\s/i.test(mpTitle) ? mpTitle : `a special ${mpTitle}`;
+        const hasReadings = narrators.length > 0 || refItems.some(r => r.kind === 'Narration');
+        let line = `We will now proceed with ${escHtml(mpPhrase)}. It will contain special musical numbers, congregational hymns${hasReadings ? ', and some scripture readings by our youth' : ''}. The songs will be announced as we go.`;
         html += say(line);
         if (refItems[0]?.lead) html += say(escHtml(refItems[0].lead));
         if (refItems.length) {
