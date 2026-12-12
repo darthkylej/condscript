@@ -2744,18 +2744,18 @@ function generateScript() {
           if (nx.classList.contains('narration')) {
             const nm = (document.getElementById(`pi-nar-name-${nx.id}`)?.value || '').trim();
             const note = (document.getElementById(`pi-nar-note-${nx.id}`)?.value || '').trim();
-            refItems.push({ kind: /conclud/i.test(note) ? 'Concluding words' : 'Narration', text: [nm || '(narrator not entered)', note && !/conclud/i.test(note) ? note : ''].filter(Boolean).join(' \u2014 ') });
+            refItems.push({ lead: nm ? `We will begin with a narration from ${nm}.` : '', kind: /conclud/i.test(note) ? 'Concluding words' : 'Narration', text: [nm || '(narrator not entered)', note && !/conclud/i.test(note) ? note : ''].filter(Boolean).join(' \u2014 ') });
             if (!nm) continue;
             if (/conclud/i.test(note)) concludingName = nm;
             else if (!narrators.includes(nm)) narrators.push(nm);
           } else if (nx.classList.contains('hymn')) {
             const hn = (document.getElementById(`pi-hnum-${nx.id}`)?.value || '').trim();
             const ht = (document.getElementById(`pi-htitle-${nx.id}`)?.value || '').trim();
-            if (hn || ht) refItems.push({ kind: 'Hymn', text: [hn, ht].filter(Boolean).join(' \u2014 ') });
+            if (hn || ht) refItems.push({ lead: `We will begin by singing ${hn ? 'hymn number ' + hn : 'the hymn'}${ht ? ', \u201c' + ht + '\u201d' : ''}.`, kind: 'Hymn', text: [hn, ht].filter(Boolean).join(' \u2014 ') });
           } else if (nx.classList.contains('special')) {
             const st = (document.getElementById(`pi-special-title-${nx.id}`)?.value || '').trim();
             const sb = (document.getElementById(`pi-special-by-${nx.id}`)?.value || '').trim();
-            if (st || sb) refItems.push({ kind: 'Musical number', text: [st, sb].filter(Boolean).join(' \u2014 ') });
+            if (st || sb) refItems.push({ lead: `We will begin with ${st ? '\u201c' + st + '\u201d' : 'a musical number'}${sb ? ', performed by ' + sb : ''}.`, kind: 'Musical number', text: [st, sb].filter(Boolean).join(' \u2014 ') });
           }
         }
         let line = `We will now proceed with our ${escHtml(mpTitle)}. We will have various musical numbers and congregational hymns`;
@@ -2766,6 +2766,7 @@ function generateScript() {
             : ` ${escHtml(concludingName)} will offer concluding words at the end.`;
         }
         html += say(line);
+        if (refItems[0]?.lead) html += say(escHtml(refItems[0].lead));
         if (refItems.length) {
           html += `<div class="script-program-ref"><div class="ref-title">Order of the program (for reference \u2014 not read aloud)</div><ol>${refItems.map(r => `<li><span class="ref-kind">${escHtml(r.kind)}</span> ${escHtml(r.text)}</li>`).join('')}</ol></div>`;
         }
