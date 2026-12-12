@@ -180,6 +180,9 @@ select { cursor: pointer; appearance: none;
 .program-item.speaker .program-item-icon { background: #dbeafe; }
 .program-item.hymn    .program-item-icon { background: #dcfce7; }
 .program-item.special .program-item-icon { background: #fef3c7; }
+.program-item.narration .program-item-icon { background: #fce7f3; }
+.program-item.musicalprogram { background: #fffbeb; border-color: #d97706; }
+.program-item.musicalprogram .program-item-icon { background: #fde68a; }
 .program-item.break {
   background: #f0f4ff; border-color: var(--navy); border-style: dashed;
   justify-content: center; gap: 8px; padding: 8px 16px;
@@ -974,6 +977,8 @@ select { cursor: pointer; appearance: none;
         <button class="btn btn-outline" id="addSpeakerBtn" onclick="addProgramItem('speaker')">🎤 Add Speaker</button>
         <button class="btn btn-secondary" onclick="addProgramItem('hymn')">🎵 Add Intermediate Hymn</button>
         <button class="btn btn-secondary" onclick="addProgramItem('special')">&#9836; Add Special Musical Number</button>
+        <button class="btn btn-secondary" onclick="addProgramItem('narration')">&#128214; Add Narration</button>
+        <button class="btn btn-secondary" onclick="addProgramItem('musicalprogram')" title="Collapses the narrations, hymns and musical numbers after it into one announcement in the Script">&#127878; Musical Program</button>
         <button class="btn btn-secondary" onclick="addProgramItem('break')" title="Mark where you stand to conduct between program segments">⏸ Conduction Break</button>
       </div>
       <p class="text-muted" id="programHelpText" style="margin-bottom:10px">Use the up and down arrows to reorder. A <strong>Conduction Break</strong> marks where you stand to conduct between program segments.</p>
@@ -1559,6 +1564,7 @@ function switchTab(tab) {
 /* ── State ─────────────────────────────────────────────────── */
 let visitors      = [];
 let programItems  = [];
+const PROGRAM_TYPES = ['talk','intermediate_hymn','conduction_break','special_musical_number','narration','musical_program'];
 let announcements = [];
 let activeBiz     = {};
 let nextDomId     = Date.now();
@@ -1825,6 +1831,21 @@ function addProgramItem(type, preload = null) {
          <input type="text" placeholder="Hymn title" id="pi-htitle-${id}" style="flex:2">
        </div>
        ${programControlsHtml(id)}`
+    : type === 'narration'
+    ? `<div class="program-item-icon">&#128214;</div>
+       <span class="item-type-label">Narration</span>
+       <div class="item-fields">
+         <input type="text" placeholder="Narrator" id="pi-nar-name-${id}" style="flex:2">
+         <input type="text" placeholder="Scripture / note (optional)" id="pi-nar-note-${id}" style="flex:2">
+       </div>
+       ${programControlsHtml(id)}`
+    : type === 'musicalprogram'
+    ? `<div class="program-item-icon">&#127878;</div>
+       <span class="item-type-label">Musical Program</span>
+       <div class="item-fields">
+         <input type="text" placeholder="Program name, e.g. Christmas musical program" id="pi-mp-title-${id}" style="flex:3">
+       </div>
+       ${programControlsHtml(id)}`
     : type === 'special'
     ? `<div class="program-item-icon">&#9836;</div>
        <span class="item-type-label">Special</span>
@@ -1844,6 +1865,11 @@ function addProgramItem(type, preload = null) {
     } else if (type === 'hymn') {
       if (preload.num)   document.getElementById(`pi-hnum-${id}`).value  = preload.num;
       if (preload.title) document.getElementById(`pi-htitle-${id}`).value = preload.title;
+    } else if (type === 'narration') {
+      if (preload.name)  document.getElementById(`pi-nar-name-${id}`).value = preload.name;
+      if (preload.title) document.getElementById(`pi-nar-note-${id}`).value = preload.title;
+    } else if (type === 'musicalprogram') {
+      if (preload.title) document.getElementById(`pi-mp-title-${id}`).value = preload.title;
     } else if (type === 'special') {
       if (preload.title) document.getElementById(`pi-special-title-${id}`).value = preload.title;
       if (preload.by)    document.getElementById(`pi-special-by-${id}`).value    = preload.by;
@@ -1851,7 +1877,7 @@ function addProgramItem(type, preload = null) {
   }
   updateProgramMoveButtons();
   updateProgramBadge();
-  scheduleReplace('prog', ['talk','intermediate_hymn','conduction_break','special_musical_number'], buildProgramComponents);
+  scheduleReplace('prog', PROGRAM_TYPES, buildProgramComponents);
 }
 
 function clearProgramItems({ save = true } = {}) {
@@ -1866,7 +1892,7 @@ function clearProgramItems({ save = true } = {}) {
     list.appendChild(e);
   }
   updateProgramBadge();
-  if (save) scheduleReplace('prog', ['talk','intermediate_hymn','conduction_break','special_musical_number'], () => []);
+  if (save) scheduleReplace('prog', PROGRAM_TYPES, () => []);
 }
 function programControlsHtml(id) {
   return `<div class="program-reorder">
@@ -1891,7 +1917,7 @@ function moveProgramItem(id, direction) {
   }
   syncProgramItemsFromDom();
   updateProgramMoveButtons();
-  scheduleReplace('prog', ['talk','intermediate_hymn','conduction_break','special_musical_number'], buildProgramComponents);
+  scheduleReplace('prog', PROGRAM_TYPES, buildProgramComponents);
 }
 
 function updateProgramMoveButtons() {
@@ -1915,7 +1941,7 @@ function removeProgramItem(id) {
   }
   updateProgramMoveButtons();
   updateProgramBadge();
-  scheduleReplace('prog', ['talk','intermediate_hymn','conduction_break','special_musical_number'], buildProgramComponents);
+  scheduleReplace('prog', PROGRAM_TYPES, buildProgramComponents);
 }
 
 function updateProgramBadge() {
@@ -2556,6 +2582,8 @@ function generateScript() {
       return (document.getElementById(`pi-special-title-${el.id}`)?.value || '').trim() ||
         (document.getElementById(`pi-special-by-${el.id}`)?.value || '').trim();
     }
+    if (el.classList.contains('narration')) return (document.getElementById(`pi-nar-name-${el.id}`)?.value || '').trim();
+    if (el.classList.contains('musicalprogram')) return (document.getElementById(`pi-mp-title-${el.id}`)?.value || '').trim() || 'musical program';
     return false;
   };
   const meaningfulProgramEls = piDoms.filter(programItemHasContent);
@@ -2690,8 +2718,53 @@ function generateScript() {
       skipRemainingProgramAnnouncements = true;
     };
 
+    // Musical program: one announcement stands in for every narration, hymn and
+    // musical number after the header (up to the next speaker or conduction break).
+    const collapsedEls = new Set();
+    const joinNames = (list) => list.length < 3 ? list.join(' and ') : `${list.slice(0, -1).join(', ')}, and ${list[list.length - 1]}`;
+
     piDoms.forEach(el => {
       if (skipRemainingProgramAnnouncements) return;
+      if (collapsedEls.has(el)) return;
+
+      if (el.classList.contains('musicalprogram')) {
+        const mpTitle = (document.getElementById(`pi-mp-title-${el.id}`)?.value || '').trim() || 'musical program';
+        const narrators = [];
+        let concludingName = '';
+        for (let j = piDoms.indexOf(el) + 1; j < piDoms.length; j++) {
+          const nx = piDoms[j];
+          if (nx.classList.contains('speaker') || nx.classList.contains('break') || nx.classList.contains('musicalprogram')) break;
+          collapsedEls.add(nx);
+          if (nx.classList.contains('narration')) {
+            const nm = (document.getElementById(`pi-nar-name-${nx.id}`)?.value || '').trim();
+            const note = (document.getElementById(`pi-nar-note-${nx.id}`)?.value || '').trim();
+            if (!nm) continue;
+            if (/conclud/i.test(note)) concludingName = nm;
+            else if (!narrators.includes(nm)) narrators.push(nm);
+          }
+        }
+        let line = `We will now proceed with our ${escHtml(mpTitle)}`;
+        line += narrators.length ? `, with narration from ${escHtml(joinNames(narrators))}. ` : '. ';
+        line += 'The songs will be announced as we go.';
+        if (concludingName) {
+          line += samePersonName(concludingName, conducting)
+            ? ' I will offer a few concluding words at the end.'
+            : ` ${escHtml(concludingName)} will offer concluding words at the end.`;
+        }
+        html += say(line);
+        previousProgramType = 'musical';
+        lastTransitionKey = '';
+        return;
+      }
+
+      if (el.classList.contains('narration')) {
+        const nm = (document.getElementById(`pi-nar-name-${el.id}`)?.value || '').trim();
+        if (!nm) return;
+        html += say(`We will now hear a narration from ${escHtml(nm)}.`);
+        previousProgramType = 'narration';
+        lastTransitionKey = '';
+        return;
+      }
 
       if (el.classList.contains('break')) {
         previousProgramType = 'break';
@@ -2835,6 +2908,7 @@ function generateScript() {
   if (!closingInsertedBeforeConcludingSpeaker) {
     html += secHead('Closing');
     html += closingBlock({
+      includeSpeakerThanks: filledSpeakerEls.length > 0 || !piDoms.some(el => el.classList.contains('musicalprogram')),
       speakerThanksName: filledSpeakerEls.length === 1 ? singleProgramSpeakerName : ''
     });
   }
@@ -4076,13 +4150,15 @@ function buildBusinessComponents(key) {
 }
 function buildProgramComponents() {
   if (document.getElementById('fastSunday')?.checked) return [];
-  const typeMap = { speaker:'talk', hymn:'intermediate_hymn', special:'special_musical_number', break:'conduction_break' };
+  const typeMap = { speaker:'talk', hymn:'intermediate_hymn', special:'special_musical_number', break:'conduction_break', narration:'narration', musicalprogram:'musical_program' };
   syncProgramItemsFromDom();
   return programItems.map((item, i) => {
     const el = document.getElementById(item.id); if (!el) return null;
     const c = { client_id: item.cid || (item.cid = newCid()), component_type:typeMap[item.type], component_order:i };
     if (item.type==='speaker') { c.person_name=document.getElementById(`pi-name-${item.id}`)?.value||''; }
     if (item.type==='hymn')    { c.hymn_number=document.getElementById(`pi-hnum-${item.id}`)?.value||''; c.hymn_title=document.getElementById(`pi-htitle-${item.id}`)?.value||''; }
+    if (item.type==='narration') { c.person_name=document.getElementById(`pi-nar-name-${item.id}`)?.value||''; c.topic=document.getElementById(`pi-nar-note-${item.id}`)?.value||''; }
+    if (item.type==='musicalprogram') { c.topic=document.getElementById(`pi-mp-title-${item.id}`)?.value||''; }
     if (item.type==='special') { c.topic=document.getElementById(`pi-special-title-${item.id}`)?.value||''; c.person_name=document.getElementById(`pi-special-by-${item.id}`)?.value||''; }
     return c;
   }).filter(Boolean);
@@ -4209,12 +4285,12 @@ function loadMeetingFromComponents(components, date, metadata) {
   // Program order
   const progComps=document.getElementById('fastSunday').checked
     ? []
-    : components.filter(c=>['talk','intermediate_hymn','special_musical_number','conduction_break'].includes(c.component_type)).sort((a,b)=>a.component_order-b.component_order);
+    : components.filter(c=>PROGRAM_TYPES.includes(c.component_type)).sort((a,b)=>a.component_order-b.component_order);
   if (progComps.length) {
     programItems=[]; document.getElementById('programList').innerHTML='';
     const em=document.createElement('div'); em.id='programEmpty'; em.className='empty-state'; em.textContent='No program items yet.'; document.getElementById('programList').appendChild(em);
-    const tm={talk:'speaker',intermediate_hymn:'hymn',special_musical_number:'special',conduction_break:'break'};
-    progComps.forEach(c => addProgramItem(tm[c.component_type],{cid:c.client_id,name:c.person_name,by:c.person_name,num:c.hymn_number,title:c.component_type === 'special_musical_number' ? c.topic : c.hymn_title}));
+    const tm={talk:'speaker',intermediate_hymn:'hymn',special_musical_number:'special',conduction_break:'break',narration:'narration',musical_program:'musicalprogram'};
+    progComps.forEach(c => addProgramItem(tm[c.component_type],{cid:c.client_id,name:c.person_name,by:c.person_name,num:c.hymn_number,title:['special_musical_number','narration','musical_program'].includes(c.component_type) ? c.topic : c.hymn_title}));
   }
 
   // Config
@@ -4306,7 +4382,7 @@ function initSaveHooks() {
     ['input','change'].forEach(ev=>el.addEventListener(ev,()=>scheduleReplace(`biz_${key}`,types,()=>buildBusinessComponents(key))));
   });
 
-  document.getElementById('programList').addEventListener('input', ()=>scheduleReplace('prog',['talk','intermediate_hymn','conduction_break','special_musical_number'],buildProgramComponents));
+  document.getElementById('programList').addEventListener('input', ()=>scheduleReplace('prog',PROGRAM_TYPES,buildProgramComponents));
 }
 
 // ── Programs tab ───────────────────────────────────────────────
