@@ -2761,7 +2761,7 @@ function generateScript() {
         }
         const mpPhrase = /^(a|an|our|the|special)\s/i.test(mpTitle) ? mpTitle : `a special ${mpTitle}`;
         const hasReadings = narrators.length > 0 || refItems.some(r => r.kind === 'Narration');
-        let line = `We will now proceed with ${escHtml(mpPhrase)}. It will contain special musical numbers, congregational hymns${hasReadings ? ', and some scripture readings by our youth' : ''}. The songs will be announced as we go.`;
+        let line = `We will now proceed with ${escHtml(mpPhrase)} with special musical numbers, congregational hymns${hasReadings ? ', and some scripture readings by some of our youth' : ''}. The songs will be announced as we go.`;
         html += say(line);
         if (refItems[0]?.lead) html += say(escHtml(refItems[0].lead));
         if (refItems.length) {
