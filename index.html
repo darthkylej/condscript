@@ -2760,12 +2760,7 @@ function generateScript() {
           }
         }
         let line = `We will now proceed with our ${escHtml(mpTitle)}. We will have various musical numbers and congregational hymns`;
-        line += narrators.length ? `, interspersed with narration by ${escHtml(joinNames(narrators))}.` : '.';
-        if (concludingName) {
-          line += samePersonName(concludingName, conducting)
-            ? ' I will offer a few concluding words at the end.'
-            : ` ${escHtml(concludingName)} will offer concluding words at the end.`;
-        }
+        line += narrators.length ? `, along with some narration by ${escHtml(joinNames(narrators))}.` : '.';
         html += say(line);
         if (refItems[0]?.lead) html += say(escHtml(refItems[0].lead));
         if (refItems.length) {
