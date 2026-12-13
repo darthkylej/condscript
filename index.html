@@ -1595,8 +1595,19 @@ window.addEventListener('DOMContentLoaded', () => {
 
   addAnnouncement();
   initSaveHooks();
+  openLinkedScript();
   initAuth();
 });
+
+/* Deep link: ?script=<meeting id> opens that meeting's script (used by Captain's Command app).
+   It uses the same sessionStorage keys a refresh in Script view uses, then cleans the address. */
+function openLinkedScript() {
+  const id = new URLSearchParams(location.search).get('script');
+  if (!id) return;
+  sessionStorage.setItem('condscript_view', 'script');
+  sessionStorage.setItem('condscript_script_meeting_id', id);
+  history.replaceState(null, '', location.pathname);
+}
 
 /* ── Fast Sunday ─────────────────────────────────────────────── */
 function onFastSundayChange() {
