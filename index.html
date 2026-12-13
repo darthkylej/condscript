@@ -334,22 +334,9 @@ select { cursor: pointer; appearance: none;
   .script-letter-box { background: white !important; border-left-color: #555 !important; }
 }
 
-/* ── Ordinances tab ─────────────────────────────────────────── */
-.ord-note { font-size: 1rem; color: var(--gray-600); margin-bottom: 14px; line-height: 1.4; }
-.ord-group-title { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--navy); margin: 18px 0 8px; }
-.ord-group-title:first-child { margin-top: 0; }
-.ord-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.ord-link { display: flex; flex-direction: column; justify-content: center; min-height: 72px; padding: 14px 16px; border: 2px solid var(--navy); border-radius: 12px; background: #fff; color: var(--navy); text-decoration: none; font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
-.ord-link small { font-size: .85rem; font-weight: 500; color: var(--gray-600); margin-top: 4px; }
-.ord-link:hover, .ord-link:active { background: var(--navy); color: #fff; }
-.ord-link:hover small, .ord-link:active small { color: #fff; }
-.ord-link:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
-.ord-link.featured { background: var(--navy); color: #fff; }
-.ord-link.featured small { color: #fff; }
-
 @media print {
   body { background: white; }
-  .app-header, .tab-nav, .script-toolbar, #app, #configTab, #historyTab, #peopleHistoryTab, #ordinancesTab { display: none !important; }
+  .app-header, .tab-nav, .script-toolbar, #app, #configTab, #historyTab, #peopleHistoryTab { display: none !important; }
   #scriptView { display: block !important; position: static; overflow: visible; }
   .script-page { padding: 0; max-width: 100%; }
   /* ── Black & white print optimizations ── */
@@ -624,7 +611,6 @@ select { cursor: pointer; appearance: none;
   <button class="tab-btn" id="tbBuilder" onclick="switchTab('builder')">📋 Builder</button>
   <button class="tab-btn active" id="tbHistory" onclick="switchTab('history')">📅 Programs</button>
   <button class="tab-btn" id="tbPeopleHistory" onclick="switchTab('peopleHistory')">🕘 History</button>
-  <button class="tab-btn" id="tbOrdinances" onclick="switchTab('ordinances')">📖 Ordinances</button>
   <button class="tab-btn" id="tbScript" onclick="generateScript()">📄 Script</button>
   <div id="scriptNavActions" style="display:none;margin-left:auto">
     <button class="tab-btn" id="meetingLogBtn" onclick="openMeetingLog()">📝 Log</button>
@@ -1084,49 +1070,6 @@ select { cursor: pointer; appearance: none;
 </div>
 
 <!-- ═══════════ SCRIPT VIEW ═══════════ -->
-<!-- ═══════════ ORDINANCES TAB ═══════════ -->
-<div id="ordinancesTab" class="main-container" style="display:none">
-  <div class="card">
-    <div class="card-header"><div class="icon">📖</div><h2>Ordinances, Ordinations and Interviews</h2></div>
-    <div class="card-body">
-    <p class="ord-note">Each button opens that section of the live General Handbook, so you always get the current version.</p>
-    <div class="ord-group-title">Ordinances and Blessings</div>
-    <div class="ord-grid">
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title11" target="_blank" rel="noopener noreferrer">Naming and Blessing a Child<small>Instructions · Handbook 18.6.2</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title22" target="_blank" rel="noopener noreferrer">Baptism<small>Instructions · Handbook 18.7.7</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title26" target="_blank" rel="noopener noreferrer">Confirmation<small>Instructions · Handbook 18.8.2</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title32" target="_blank" rel="noopener noreferrer">The Sacrament<small>Instructions · Handbook 18.9.4</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title35" target="_blank" rel="noopener noreferrer">Conferring the Priesthood and Ordaining to an Office<small>Instructions · Handbook 18.10.5</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title39" target="_blank" rel="noopener noreferrer">Setting Apart for a Calling<small>Instructions · Handbook 18.11.2</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title42" target="_blank" rel="noopener noreferrer">Consecrating Oil<small>Instructions · Handbook 18.12.2</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title45" target="_blank" rel="noopener noreferrer">Administering to the Sick<small>Instructions · Handbook 18.13.2</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title48" target="_blank" rel="noopener noreferrer">Blessings of Comfort and Counsel<small>Instructions · Handbook 18.14.2</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title51" target="_blank" rel="noopener noreferrer">Dedicating a Home<small>Instructions · Handbook 18.15.2</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title54" target="_blank" rel="noopener noreferrer">Dedicating a Grave<small>Instructions · Handbook 18.16.2</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng#title67" target="_blank" rel="noopener noreferrer">Chart of Ordinations<small>Handbook 18.19</small></a>
-    </div>
-    <div class="ord-group-title">Interviews</div>
-    <div class="ord-grid">
-      <a class="ord-link featured" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/26-temple-recommends?lang=eng#title30" target="_blank" rel="noopener noreferrer">Temple Recommend Interview Questions<small>Handbook 26.4.1</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/31?lang=eng#title17" target="_blank" rel="noopener noreferrer">Temple Recommend Interviews<small>Handbook 31.2.5</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/31?lang=eng#title15" target="_blank" rel="noopener noreferrer">Baptism and Confirmation Interviews<small>Handbook 31.2.3</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/31?lang=eng#title16" target="_blank" rel="noopener noreferrer">Aaronic Priesthood Ordination Interviews<small>Handbook 31.2.4</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/31?lang=eng#title18" target="_blank" rel="noopener noreferrer">Melchizedek Priesthood Ordination Interviews<small>Handbook 31.2.6</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/31?lang=eng#title25" target="_blank" rel="noopener noreferrer">Meeting with Youth<small>Handbook 31.3.1</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/31?lang=eng#title27" target="_blank" rel="noopener noreferrer">Youth Interview Topics<small>Handbook 31.3.1.2</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/31?lang=eng#title12" target="_blank" rel="noopener noreferrer">All Interview Types<small>Handbook 31.2</small></a>
-    </div>
-    <div class="ord-group-title">Full Handbook Chapters</div>
-    <div class="ord-grid">
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng" target="_blank" rel="noopener noreferrer">Chapter 18: Ordinances and Blessings<small>Full chapter</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/26-temple-recommends?lang=eng" target="_blank" rel="noopener noreferrer">Chapter 26: Temple Recommends<small>Full chapter</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/31?lang=eng" target="_blank" rel="noopener noreferrer">Chapter 31: Interviews<small>Full chapter</small></a>
-      <a class="ord-link" href="https://www.churchofjesuschrist.org/study/manual/general-handbook/?lang=eng" target="_blank" rel="noopener noreferrer">General Handbook Contents<small>All chapters</small></a>
-    </div>
-    </div>
-  </div>
-</div>
-
 <!-- PEOPLE HISTORY TAB -->
 <div id="peopleHistoryTab" class="main-container" style="display:none">
   <div class="card">
@@ -1612,12 +1555,10 @@ function switchTab(tab) {
   document.getElementById('configTab').style.display  = tab === 'config'  ? '' : 'none';
   document.getElementById('historyTab').style.display = tab === 'history' ? '' : 'none';
   document.getElementById('peopleHistoryTab').style.display = tab === 'peopleHistory' ? '' : 'none';
-  document.getElementById('ordinancesTab').style.display = tab === 'ordinances' ? '' : 'none';
   document.getElementById('tbBuilder').style.display = tab === 'builder' ? 'none' : '';
   document.getElementById('tbConfig') && (document.getElementById('tbConfig').style.display = tab === 'config' ? 'none' : '');
   document.getElementById('tbHistory').style.display = tab === 'history' ? 'none' : '';
   document.getElementById('tbPeopleHistory').style.display = tab === 'peopleHistory' ? 'none' : '';
-  document.getElementById('tbOrdinances').style.display = tab === 'ordinances' ? 'none' : '';
   document.getElementById('tbScript').style.display = '';
   document.getElementById('scriptNavActions').style.display = 'none';
   if (tab === 'config')  renderConfigTab();
@@ -3031,7 +2972,6 @@ function generateScript() {
   document.getElementById('configTab').style.display='none';
   document.getElementById('historyTab').style.display='none';
   document.getElementById('peopleHistoryTab').style.display='none';
-  document.getElementById('ordinancesTab').style.display='none';
   document.getElementById('scriptView').classList.add('show');
   startMeetingLogSync();
   if (currentMeetingId) {
@@ -3039,7 +2979,7 @@ function generateScript() {
     sessionStorage.setItem('condscript_view', 'script');
   }
   scriptReturnTab = activeTabName || 'builder';
-  ['tbBuilder','tbConfig','tbHistory','tbPeopleHistory','tbOrdinances'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display=''; });
+  ['tbBuilder','tbConfig','tbHistory','tbPeopleHistory'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display=''; });
   document.getElementById('tbScript').style.display='none';
   document.getElementById('scriptNavActions').style.display='flex';
   window.scrollTo(0,0);
@@ -3437,9 +3377,8 @@ function restoreCachedScript() {
     document.getElementById('configTab').style.display='none';
     document.getElementById('historyTab').style.display='none';
     document.getElementById('peopleHistoryTab').style.display='none';
-  document.getElementById('ordinancesTab').style.display='none';
     document.getElementById('scriptView').classList.add('show');
-    ['tbBuilder','tbConfig','tbHistory','tbPeopleHistory','tbOrdinances'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display=''; });
+    ['tbBuilder','tbConfig','tbHistory','tbPeopleHistory'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display=''; });
     document.getElementById('tbScript').style.display='none';
     document.getElementById('scriptNavActions').style.display='flex';
     return true;
@@ -3670,7 +3609,6 @@ async function initAuth() {
   document.getElementById('configTab').style.display  = 'none';
   document.getElementById('historyTab').style.display = 'none';
   document.getElementById('peopleHistoryTab').style.display = 'none';
-  document.getElementById('ordinancesTab').style.display = 'none';
   document.querySelector('.tab-nav').style.display    = 'none';
 
   if (!AUTH.token) { showLoginScreen(); return; }
@@ -3709,7 +3647,7 @@ async function initAuth() {
     }
     if (restoreCachedScript()) return;
   }
-  const restorableTabs = ['builder','history','peopleHistory','ordinances'];
+  const restorableTabs = ['builder','history','peopleHistory'];
   switchTab(restorableTabs.includes(savedView) ? savedView : 'history');
 }
 
